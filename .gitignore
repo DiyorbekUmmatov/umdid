@@ -1,0 +1,45 @@
+# Secrets, Local Environments, Keys & Certificates
+.env
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.*.example
+!**/.env.production.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.crt
+*.cer
+*.der
+
+# Build Outputs, Dependency Trees & Caches
+umd-id/backend/target/
+umd-id/frontend/.next/
+umd-id/frontend/node_modules/
+umd-id/frontend/tsconfig.tsbuildinfo
+umd-id/sdk/dist/
+umd-id/sdk/node_modules/
+umd-id/examples/**/node_modules/
+umd-id/biometric-engine/.venv/
+umd-id/biometric-engine/**/__pycache__/
+**/__pycache__/
+**/.pytest_cache/
+*.pyc
+
+# Runtime Data, Dumps, Logs & Temp Files
+*.log
+*.dump
+*.bak
+*.sqlite
+*.db
+*.pid
+*.tmp
+*.swp
+
+# Workspace Tooling / Non-Product Helpers
+/.vscode/
+/scratch/
+/setup_dirs.ps1

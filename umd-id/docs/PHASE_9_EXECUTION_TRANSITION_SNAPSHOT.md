@@ -1,0 +1,87 @@
+# UMD ID — Phase 9 Execution Transition Release Snapshot & Gate Matrix
+
+> **Audit Timestamp:** `2026-11-27T20:44:18+05:00`  
+> **Release Verdict:** **`NOT ACCEPTED`**  
+> **VCS State:** `ROOT_HAS_GIT=False`, `UMD_HAS_GIT=False` (`git status`: `fatal: not a git repository` — left uninitialized for authorized human Release Owner)  
+> **Mandatory Invariants Preserved:** `AUD-CRIT-001`, `AUD-HIGH-001`, `AUD-MED-002`, `AUD-MED-003`, `RL-TENANT-001`, `stage43.pad.ml.enabled = false`, `allow_face_standalone = false`, `spring.jpa.open-in-view = false`, `8/8` frozen files unchanged
+
+---
+
+## 1. Repository & Baseline Snapshot Inventory (`2026-11-27`)
+
+### 1.1 Prospective Baseline Manifest & 8 Frozen Baseline Files
+- **477-Entry Manifest Verification:** [PHASE_9_PROSPECTIVE_BASELINE_MANIFEST.sha256](file:///c:/Users/ummat/OneDrive/Desktop/New%20folder%20(2)/umd-id/docs/PHASE_9_PROSPECTIVE_BASELINE_MANIFEST.sha256) verified across **`477` entries (`MISSING=0, MISMATCHES=0`)**.
+- **8 Frozen Baseline Files (`MATCH=True`):**
+
+| File Path | Verified SHA-256 Digest | Manifest Match |
+| :--- | :--- | :---: |
+| [umd-id/backend/pom.xml](file:///c:/Users/ummat/OneDrive/Desktop/New%20folder%20(2)/umd-id/backend/pom.xml) | `5dfd34513254c655bd65663eafd222e517788daae403eb903d128f0273e071ae` | `True` |
+| [umd-id/backend/src/main/resources/application.yml](file:///c:/Users/ummat/OneDrive/Desktop/New%20folder%20(2)/umd-id/backend/src/main/resources/application.yml) | `95e6cf1c9cfae005ae30dca7e82d0779df4213d2c1c0675393da6dc8f48a1d09` | `True` |
+| [umd-id/backend/src/main/resources/application-stage43.yml](file:///c:/Users/ummat/OneDrive/Desktop/New%20folder%20(2)/umd-id/backend/src/main/resources/application-stage43.yml) | `a6ac1856490a49e679b9b934c4a4a11b96a1eead946c648e02a0b3b65e0db240` | `True` |
+| [umd-id/backend/src/main/java/uz/umd/id/config/WebSecurityConfig.java](file:///c:/Users/ummat/OneDrive/Desktop/New%20folder%20(2)/umd-id/backend/src/main/java/uz/umd/id/config/WebSecurityConfig.java) | `427cc124abc3c4170e301294dbe03564f6e5e274251d13bb963f8ee5cad2173a` | `True` |
+| [umd-id/backend/src/main/java/uz/umd/id/exception/GlobalExceptionHandler.java](file:///c:/Users/ummat/OneDrive/Desktop/New%20folder%20(2)/umd-id/backend/src/main/java/uz/umd/id/exception/GlobalExceptionHandler.java) | `0f0ae098f36e19a09a4341f5636b645a41e873dc64c0ea8bd02c4df25a738c96` | `True` |
+| [umd-id/backend/src/main/java/uz/umd/id/biometric/pad/PadProvenanceKeyRegistry.java](file:///c:/Users/ummat/OneDrive/Desktop/New%20folder%20(2)/umd-id/backend/src/main/java/uz/umd/id/biometric/pad/PadProvenanceKeyRegistry.java) | `7cd1390b8c31ede51fbe752b299b217fadaaba44926b7761b6dc738e7be612c8` | `True` |
+| [umd-id/backend/src/main/java/uz/umd/id/biometric/pad/stream/BufferLease.java](file:///c:/Users/ummat/OneDrive/Desktop/New%20folder%20(2)/umd-id/backend/src/main/java/uz/umd/id/biometric/pad/stream/BufferLease.java) | `e661879ec5d738a4b940bcca537637d085bfcd83e4c182d543a422386eed934b` | `True` |
+| [umd-id/backend/src/main/java/uz/umd/id/biometric/pad/stream/StreamProvenanceService.java](file:///c:/Users/ummat/OneDrive/Desktop/New%20folder%20(2)/umd-id/backend/src/main/java/uz/umd/id/biometric/pad/stream/StreamProvenanceService.java) | `4fd215e27ec504d2480e684208d5af6dd91099c176622516de433f355273cd45` | `True` |
+
+### 1.2 Working-Tree / Disk Inventory Outside the 477-File Manifest *(Excluding Build Caches & Scratch)*
+
+All non-cache files present on disk outside the `477`-entry manifest are explicitly accounted for:
+
+| Artifact | Role | Observed SHA-256 Digest |
+| :--- | :--- | :--- |
+| `setup_dirs.ps1` | Root directory bootstrap helper | `c4b00a240f22dfe524b0c1694d2b1c8001d0159a3a3a8fb4a8cb75d7ace1eba5` |
+| `.vscode/settings.json` | Local workspace IDE config | `a70c2ae1c98e2a29bb1902f8fd1ad4b23ebbf4f5f9abed4676b4b7fda9677fb9` |
+| [PHASE_9_PROSPECTIVE_BASELINE_MANIFEST.sha256](file:///c:/Users/ummat/OneDrive/Desktop/New%20folder%20(2)/umd-id/docs/PHASE_9_PROSPECTIVE_BASELINE_MANIFEST.sha256) | 477-file prospective baseline manifest | `822953ff6283e2ef33e2ad5d2a11f155447f6b1b1b982ad6fce4a8d946fa80a3` |
+| [PHASE_9_DOCKER_VERIFICATION_RUNBOOK.md](file:///c:/Users/ummat/OneDrive/Desktop/New%20folder%20(2)/umd-id/docs/PHASE_9_DOCKER_VERIFICATION_RUNBOOK.md) | Docker verification runbook | `15650231c3e3b6b89f4e73ae39eec84e801f1b5ecad98aee11f183bd1677cc20` |
+| [PHASE_9_FINAL_ACCEPTANCE_MATRIX.md](file:///c:/Users/ummat/OneDrive/Desktop/New%20folder%20(2)/umd-id/docs/PHASE_9_FINAL_ACCEPTANCE_MATRIX.md) | Phase 9 acceptance matrix | `d6413df9577735b384ec190a430b067f913ee3ce6a35f4554e66d44f7c23daa9` |
+| [PHASE_9_FINAL_BLOCKER_CLOSURE_REPORT.md](file:///c:/Users/ummat/OneDrive/Desktop/New%20folder%20(2)/umd-id/docs/PHASE_9_FINAL_BLOCKER_CLOSURE_REPORT.md) | Blocker closure & audit report | `6458b81a84ad8310de6730b10d78b7b04eb06fca097bcb4d40b92c8ac8e385af` |
+| [PHASE_9_RELEASE_OWNER_SIGNOFF_PACKAGE.md](file:///c:/Users/ummat/OneDrive/Desktop/New%20folder%20(2)/umd-id/docs/PHASE_9_RELEASE_OWNER_SIGNOFF_PACKAGE.md) | Release Owner sign-off package | `4bb49c34d0a7a1534bd8c8598744c502d6b45ed57174ea5ece0a6521e2e56a8c` |
+| [PHASE_9_DOCKER_REMEDIATION_PLAN.md](file:///c:/Users/ummat/OneDrive/Desktop/New%20folder%20(2)/umd-id/docs/PHASE_9_DOCKER_REMEDIATION_PLAN.md) | Docker hardening plan | `bb82e92fbba036ebcf79338d3201e30fe8fcc7e6dc39a5d9c22dbcb0361fba35` |
+| [PHASE_9_PRODUCTION_INTEGRATION_CHECKLIST.md](file:///c:/Users/ummat/OneDrive/Desktop/New%20folder%20(2)/umd-id/docs/PHASE_9_PRODUCTION_INTEGRATION_CHECKLIST.md) | Production integration & key rotation checklist | `9855e07fbc2eb93a371def3911d62dc3895d583df49131b1613ce9ef1a3b8082` |
+| [PHASE_9_RELEASE_READINESS_MATRIX.md](file:///c:/Users/ummat/OneDrive/Desktop/New%20folder%20(2)/umd-id/docs/PHASE_9_RELEASE_READINESS_MATRIX.md) | Release readiness matrix | `a58712fd9017749f139d7ed857e10ab9216ae994f13a2f76fcafc40eb5f2deda` |
+| [PHASE_9_FINAL_OPERATIONAL_EXECUTION_PLAN.md](file:///c:/Users/ummat/OneDrive/Desktop/New%20folder%20(2)/umd-id/docs/PHASE_9_FINAL_OPERATIONAL_EXECUTION_PLAN.md) | **Latest deliverable 1/6:** Wave 1–5 operational execution plan | `38d5d9f77762d45eac308d7643a4b70d9b071a252d3a6c4c0af40393f50d92e2` |
+| [PHASE_9_DOCKER_EXECUTION_CHECKLIST.md](file:///c:/Users/ummat/OneDrive/Desktop/New%20folder%20(2)/umd-id/docs/PHASE_9_DOCKER_EXECUTION_CHECKLIST.md) | **Latest deliverable 2/6:** Reproducible D-01–D-12 checklist | `e333c93360bf6ca279520e176bee202e18589ff207ecf7ce3d9417c4bcce36fb` |
+| [PHASE_9_SMTP_PRODUCTION_SPEC.md](file:///c:/Users/ummat/OneDrive/Desktop/New%20folder%20(2)/umd-id/docs/PHASE_9_SMTP_PRODUCTION_SPEC.md) | **Latest deliverable 3/6:** Fail-closed SMTP reset integration spec | `a14f16d1d6b9d719f381dace87458faf67dfac8d8318c7dd3bc2847d787251b6` |
+| [PHASE_9_ED25519_KEY_CEREMONY.md](file:///c:/Users/ummat/OneDrive/Desktop/New%20folder%20(2)/umd-id/docs/PHASE_9_ED25519_KEY_CEREMONY.md) | **Latest deliverable 4/6:** HSM Ed25519 key ceremony SOP | `85c5de451c74fde0d322e29bf76a39d0f2dcb92346988e7a808d64c519182670` |
+| [PHASE_9_TLS_MONITORING_PLAN.md](file:///c:/Users/ummat/OneDrive/Desktop/New%20folder%20(2)/umd-id/docs/PHASE_9_TLS_MONITORING_PLAN.md) | **Latest deliverable 5/6:** TLS 1.2/1.3, Prometheus/OTel & SIEM plan | `3d95b98024efb67d2d9bb7ebf1e0a19ec566f215d5ef89ca4cf237cf1c9d678e` |
+| [PHASE_9_EXTERNAL_DEPENDENCY_REGISTER.md](file:///c:/Users/ummat/OneDrive/Desktop/New%20folder%20(2)/umd-id/docs/PHASE_9_EXTERNAL_DEPENDENCY_REGISTER.md) | **Latest deliverable 6/6:** External dependency & Gate 0-B deferral register | `6b58d0efc86b44144286a36e8d7db79c2d66bfc787291d7ca65fa6028f7cf7b7` |
+| `umd-id/docs/PHASE_9_EXECUTION_TRANSITION_SNAPSHOT.md` | This execution transition snapshot document | *(Recorded outside 477-entry manifest)* |
+
+---
+
+## 2. Docker Prerequisite Audit (`D-01` through `D-12`)
+
+Inspection of [PHASE_9_DOCKER_EXECUTION_CHECKLIST.md](file:///c:/Users/ummat/OneDrive/Desktop/New%20folder%20(2)/umd-id/docs/PHASE_9_DOCKER_EXECUTION_CHECKLIST.md) against the local Windows environment cleanly separates local vs external readiness:
+
+| Verification Scope | Local Host Status | Observed Evidence / Missing Infrastructure |
+| :--- | :---: | :--- |
+| **Repo Build/Compose Files** (`D-01`–`D-05` static paths) | **`VERIFIED`** | All Compose/Dockerfile/Nginx paths exist (`EXISTS=True`), SnakeYAML valid (`SERVICES=[postgres, biometric-sidecar, backend, frontend, nginx]`), `.env.production.example` contains `10` `CHANGE_ME_` placeholders and zero committed live `.env`/`.env.production` secrets. |
+| **Track B Model Guard** (`D-06` static boundary) | **`VERIFIED`** | `umd-id/biometric-engine/models/` contains only `README.md` (`1093` bytes); `stage43.pad.ml.enabled = false` in [TrackBPadProperties.java](file:///c:/Users/ummat/OneDrive/Desktop/New%20folder%20(2)/umd-id/backend/src/main/java/uz/umd/id/biometric/pad/ml/TrackBPadProperties.java); `biometric-sidecar` gated behind Compose `profiles: ["track-b-ml"]`. |
+| **Container Engine & Compose v2 Daemon** (`D-01`–`D-12` runtime) | **`BLOCKED_ON_EXTERNAL_ENVIRONMENT`** | `docker`, `podman`, `nerdctl` absent; `wsl -l -v` reports WSL not installed. |
+| **External Secrets, TLS Certs & Observability Collectors** (`D-02`, `TM-01`–`TM-08`) | **`BLOCKED_ON_EXTERNAL_ENVIRONMENT`** / **`NOT_IMPLEMENTED`** | No Cloud KMS/Vault secret injection, CA `:443` certs, live SMTP MTA, or Prometheus/OTel + SIEM collectors on host. |
+
+---
+
+## 3. Production Infrastructure Contract Summary
+
+1. **KMS / Vault Secrets:** Provision 8 distinct >= 256-bit secrets (`DB_PASSWORD`, `JWT_SECRET`, `BIOMETRIC_ENCRYPTION_KEY`, `APP_BIOMETRIC_KMS_WRAPPING_KEY`, `APP_BIOMETRIC_BKCS_CUSTODY_KEY`, `PAD_MASTER_WRAPPING_KEY`, `APP_SECURITY_CHALLENGE_HMAC_KEY`, `WEBHOOK_SIGNING_MASTER_KEY`) purely via runtime secrets manager injection matching Compose `:?` guards — never stored in `.env` files on disk or echoed to logs.
+2. **TLS 1.2/1.3 & Port 443:** Terminate TLS 1.2/1.3 externally (ALB/Cloudflare) or via mounted `:443` server block in Nginx (`ssl_protocols TLSv1.2 TLSv1.3;`), redirect `:80 -> https://` `301`, emit HSTS, align `WEBAUTHN_ORIGIN=https://<domain>`, `WEBAUTHN_RP_ID`, and `project_origins`, and retain `404` blocks on `/v3/api-docs` & `/swagger-ui`.
+3. **SMTP Delivery:** Register `PasswordResetDeliveryChannel` via JDK `HttpClient` transactional API (preserving frozen `pom.xml`) or approved `spring-boot-starter-mail` dependency with `STARTTLS`/`checkserveridentity`, SPF/DKIM/DMARC, strict HTTPS reset link, uniform HTTP `200` parity, fail-closed `503` on outage, and zero token logging ([PHASE_9_SMTP_PRODUCTION_SPEC.md](file:///c:/Users/ummat/OneDrive/Desktop/New%20folder%20(2)/umd-id/docs/PHASE_9_SMTP_PRODUCTION_SPEC.md)).
+4. **Prometheus / OTel:** Expose metrics exclusively on internal network via OTel Java agent (`-javaagent`, port `9464`) or authorized `micrometer-registry-prometheus` on separate internal management port (`never` through Nginx), prohibiting user emails, UUIDs, IPs, `pr1.*` tokens, or biometric floats in metric tags.
+5. **SIEM Integration:** Forward container JSON logs, PostgreSQL logs, Nginx logs, and `security_events` / `webhook_deliveries` aggregates into enterprise SIEM with pre-ingest scrubbing for `pr1.*`, `devResetToken`, `whsec_`, JWTs, private keys, and embeddings; alert on `PASSWORD_RESET_DELIVERY_UNAVAILABLE`, `RECOVERY_RATE_LIMIT_EXCEEDED`, `EVALUATION_GATE_SIGNATURE_INVALID`, webhook dead-letters/SSRF blocks, Hikari `503`, and `allow_face_standalone` mutations.
+
+---
+
+## 4. Mandatory Acceptance Gate Matrix
+
+| Mandatory Requirement | Current Status | Responsible Role | Required Infrastructure | Exact Execution Command | Expected Evidence | Independent Verification Method | Acceptance Criteria |
+| :--- | :---: | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Security Regression Suite (`AUD-CRIT-001`, `AUD-HIGH-001`, `AUD-MED-002`, `AUD-MED-003`, `RL-TENANT-001`), Frontend, SDK, Sample App, Sidecar & PostgreSQL Invariants** | **`VERIFIED`** | Backend / QA Engineer *(Already Verified)* | PostgreSQL 16.8, JDK 21, Node 20, Python 3.11 `.venv` | `mvn -B -o -f umd-id\backend\pom.xml clean test`; `npm.cmd run build`; `node --test`; `.venv\Scripts\python.exe -m pytest -v`; `psql` checks | Maven `302/302` (`exit 0`), security re-run `15/15` (`exit 0`), Next.js `20/20`, SDK `5/5`, sample-app `2/2`, pytest `2/2`, PG `15/15` Flyway & `standalone_true=0` | Re-run Surefire XML count, inspect PostgreSQL `authentication_policies` & `flyway_schema_history`, verify 8 frozen SHA-256 checksums | `0` test failures/skips, `0` frozen-file diffs, `allow_face_standalone = false` |
+| **Docker Hardening Config (`docker-compose.yml`, `.env.production.example`, `nginx.conf`)** | **`IMPLEMENTED_NOT_EXECUTED`** | DevOps Engineer *(Static Only)* | SnakeYAML / Docker Compose parser | Java SnakeYAML load (`YAML_VALID=True`); on Docker runner: `docker compose --env-file .env.verify config --quiet` | Validated Compose service graph (`5` services) + updated SHA-256 digests in 477-file manifest | Parse YAML cleanly + inspect Compose `:?` required vars, `404` Nginx rules, `mem_limit`/`cpus` | Zero plaintext secrets, fail-closed missing secret rejection, `track-b-ml` gated cleanly |
+| **`AUD-HIGH-002` Governance Closure (477-File Verify, Signed Git Commit & Tag, Human Waiver/Sign-Off)** | **`BLOCKED_ON_HUMAN_APPROVAL`** | **Release Owner / CISO Delegate** | Authorized hardware GPG or SSH signing key + `git` | `sha256sum -c --quiet umd-id/docs/PHASE_9_PROSPECTIVE_BASELINE_MANIFEST.sha256 && git init -b main && git add .gitignore umd-id/ && git commit -S -m "..." && git tag -s ...` | Signed Section 6 approval in [PHASE_9_RELEASE_OWNER_SIGNOFF_PACKAGE.md](file:///c:/Users/ummat/OneDrive/Desktop/New%20folder%20(2)/umd-id/docs/PHASE_9_RELEASE_OWNER_SIGNOFF_PACKAGE.md), `sha256sum -c` output, `git verify-commit HEAD`, `git verify-tag` | Independent auditor runs `sha256sum -c` (`0` mismatches) & `git verify-tag` against Release Owner public key | Cryptographically signed VCS baseline exists; missing pre-Phase-7 history formally accepted in writing |
+| **`AUD-MED-001` Clean Docker Build, DB Init, Healthchecks, Quotas, Networking & Shutdown** | **`BLOCKED_ON_EXTERNAL_ENVIRONMENT`** | **DevOps / Release Verification Engineer** | Clean Docker Engine + Compose v2 Linux/WSL2 host + ephemeral verification secrets | Steps `D-01`–`D-05` & `D-07`–`D-12` in [PHASE_9_DOCKER_EXECUTION_CHECKLIST.md](file:///c:/Users/ummat/OneDrive/Desktop/New%20folder%20(2)/umd-id/docs/PHASE_9_DOCKER_EXECUTION_CHECKLIST.md) | `docker_verification_full.log`, image digests, `psql` V1–V15 table, `Internal=true` proof, `/v3/api-docs` `404`, `down --timeout 30` (`exit 0`), `LOG_SECRET_SCAN_CLEAN=True` | Review unedited logs, re-check container digests & PostgreSQL query output, confirm zero secret strings in logs | Zero failed builds/containers, `healthy` convergence, strict internal isolation, `exit 0` clean teardown |
+| **KMS/Vault Secrets & Edge TLS 1.2/1.3 `:443` + Headers** | **`BLOCKED_ON_EXTERNAL_ENVIRONMENT`** *(TLS block `NOT_IMPLEMENTED`)* | **Cloud SecOps & Infrastructure Lead** | Cloud KMS/Vault, Domain DNS, CA TLS Certs / ALB | Secret injection check (`docker compose config --quiet`), `openssl s_client -connect <domain>:443 -tls1_3`, `curl -sI https://<domain>/` | IAM secret audit, valid TLS 1.2/1.3 chain, HTTP->HTTPS `301`, HSTS, `/v3/api-docs` `404`, WebAuthn ceremony pass | External TLS scanner (`testssl.sh`) + HTTPS WebAuthn registration/assertion smoke verification | Zero `.env` secrets on host; HTTPS enforced everywhere with valid headers |
+| **Production SMTP `PasswordResetDeliveryChannel` Integration** | **`NOT_IMPLEMENTED`** | **Backend & SecOps Engineer** | Live SMTP/HTTPS transactional email provider + SPF/DKIM/DMARC DNS | Staging tests `SMTP-01`–`SMTP-05` + `AudCrit001*` suite with `SPRING_PROFILES_ACTIVE=prod` | Sandbox reset email receipt, `503` fail-closed outage proof, Logback zero-token log check | Trigger reset & inspect HTTP payload (no token), Postgres `used_at`, session revocation, and redacted logs | Works over TLS MTA cleanly; fails closed `503` when disabled/unhealthy |
+| **Prometheus/OTel Metrics & Enterprise SIEM Alerting** | **`NOT_IMPLEMENTED`** | **Observability SRE & SOC Lead** | Prometheus/OTel collector + SIEM platform | `TM-04`–`TM-08` synthetic alert & internal scrape checks (`curl` `:9464/metrics` / SIEM query) | Internal metrics `UP`, public Nginx `/metrics` `404`, zero PII/token strings in SIEM, synthetic alerts fired | Query SIEM for forbidden token regex (`pr1\.`, `whsec_`), verify triggered alert tickets within SLA | 100% alert delivery on security/DB events; zero PII/secret exposure |
+| **HSM Ed25519 Key Ceremony, Gate 0-B Commercial ONNX Weights & Standalone Face (`stage43.pad.ml.enabled=false`, `allow_face_standalone=false`)** | **`NOT_IMPLEMENTED`** / **`BLOCKED_ON_EXTERNAL_ENVIRONMENT`** *(Intentionally Deferred)* | **PKI Custodian + Biometric Lab + CSO** | FIPS HSM, licensed ONNX weights, subject-disjoint corpus (`>= 30,000`) | Keep flags disabled (`LOCAL_ENGINE`, `allow_face_standalone = false`); execute `KEY-01`–`KEY-07` & `D-06` **only** upon Gate 0-B approval | `psql` query `standalone_true = 0`, `stage43.pad.ml.enabled = false` verified until Gate 0-B cleared | Verify runtime config flags & PostgreSQL policy rows | Zero uncalibrated ONNX models active; `allow_face_standalone = false` strictly enforced |

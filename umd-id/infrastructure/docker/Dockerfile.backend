@@ -1,0 +1,21 @@
+# Multi-stage hardened Spring Boot 3 / Java 21 container for UMD ID Backend
+FROM maven:3.9.9-eclipse-temurin-21-alpine AS builder
+WORKDIR /build
+COPY backend/pom.xml ./pom.xml
+RUN mvn -B dependency:go-offline
+COPY backend/src ./src
+RUN mvn -B -DskipTests package
+
+FROM eclipse-temurin:21-jre-alpine
+RUN apk add --no-cache curl \
+    && addgroup -S -g 10001 umdid \
+    && adduser -S -u 10001 -G umdid umdid \
+    && mkdir -p /app /tmp \
+    && chown -R umdid:umdid /app
+WORKDIR /app
+COPY --from=builder /build/target/umd-id-backend-1.0.0.jar /app/umd-id-backend.jar
+USER 10001:10001
+EXPOSE 8080
+HEALTHCHECK --interval=20s --timeout=5s --start-period=30s --retries=3 \
+  CMD curl -fsS http://127.0.0.1:8080/actuator/health || exit 1
+ENTRYPOINT ["java", "-XX:+UseContainerSupport", "-XX:MaxRAMPercentage=75.0", "-Djava.security.egd=file:/dev/./urandom", "-jar", "/app/umd-id-backend.jar"]

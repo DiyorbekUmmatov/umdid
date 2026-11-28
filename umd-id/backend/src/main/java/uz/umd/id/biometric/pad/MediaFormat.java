@@ -1,0 +1,12 @@
+package uz.umd.id.biometric.pad;
+
+public enum MediaFormat {
+    IMAGE_JPEG,
+    IMAGE_PNG,
+    IMAGE_RAW_RGB24,
+    DEPTH_MAP_16BIT,
+    VIDEO_BURST_H264,
+    VIDEO_FRAME_STREAM_MJPEG,
+    LANDMARK_COORDINATE_SERIES,
+    GESTURE_ACTION_SEQUENCE
+}

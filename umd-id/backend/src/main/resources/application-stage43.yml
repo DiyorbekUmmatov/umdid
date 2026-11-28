@@ -1,0 +1,34 @@
+# Stage 4.3 Track A Bounded Streaming, Concurrency & Fail-Closed Timeout Governance (Gate 0 DEC-G0-05-CFG)
+# Loaded automatically via Stage43EnvironmentPostProcessor without modifying frozen base application.yml.
+
+server:
+  tomcat:
+    connection-timeout: 8000ms
+    max-swallow-size: 8388608
+
+stage43:
+  pad:
+    datasource:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout-ms: 500
+      validation-timeout-ms: 400
+      idle-timeout-ms: 60000
+      max-lifetime-ms: 300000
+      leak-detection-threshold-ms: 15000
+      socket-timeout-seconds: 1
+      connect-timeout-seconds: 1
+      statement-timeout-ms: 500
+    stream:
+      allow-stream-format-v1: false
+      max-compressed-bytes: 8388608
+      upload-read-timeout-ms: 8000
+      eval-deadline-ms: 1500
+      downstream-evidence-ttl-ms: 30000
+    lease:
+      max-concurrent-per-tenant: 4
+      slice-ttl-ms: 3000
+      heartbeat-interval-ms: 1000
+      local-monotonic-fence-ms: 2500
+      max-lifetime-ms: 12000
+      statement-timeout-ms: 500

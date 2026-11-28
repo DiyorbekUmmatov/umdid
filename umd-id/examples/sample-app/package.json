@@ -1,0 +1,9 @@
+{
+  "name": "umd-id-sample-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "External sample integration demonstrating @umd-id/sdk biometric/passkey auth (<10 lines) and HMAC-SHA256 webhook consumption",
+  "scripts": {
+    "test": "node --test sample-app.test.mjs"
+  }
+}

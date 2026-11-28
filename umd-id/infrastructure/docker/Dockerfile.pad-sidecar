@@ -1,0 +1,22 @@
+# Stage 4.3 Track B Air-Gapped Isolated ONNX Inference Sidecar Container
+# Deploy with: --read-only --network=none (or UDS/loopback only) --ulimit core=0 --cap-drop=ALL
+FROM python:3.11-slim-bookworm
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    OMP_NUM_THREADS=2 \
+    MALLOC_ARENA_MAX=2
+
+RUN groupadd -r padsidecar && useradd -r -g padsidecar -u 10001 padsidecar \
+    && mkdir -p /app /models /tmp \
+    && chown -R padsidecar:padsidecar /app /models
+
+WORKDIR /app
+COPY biometric-engine/adapter/requirements.txt /app/requirements.txt
+RUN pip install --no-cache-dir -r /app/requirements.txt
+
+COPY biometric-engine/adapter/sidecar_server.py /app/sidecar_server.py
+USER 10001
+
+EXPOSE 8091
+CMD ["uvicorn", "sidecar_server:app", "--host", "127.0.0.1", "--port", "8091", "--workers", "1", "--no-access-log"]
