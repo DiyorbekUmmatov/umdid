@@ -12,14 +12,15 @@ import {
   FileCheck,
   Fingerprint,
   ScanFace,
-  LogOut,
-  ChevronRight,
-  ShieldCheck,
   Building2,
   Code2,
+  type LucideIcon,
 } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
 import { api } from "@/lib/api";
+import { cn } from "@/lib/utils";
+
+type NavItem = { label: string; href: string; icon: LucideIcon };
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation();
@@ -28,89 +29,90 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const [user, setUser] = useState<any>(null);
 
   useEffect(() => {
-    api.users.getMe().then(setUser).catch(() => {
-      // not authenticated -> redirect to login
-      router.push("/login");
-    });
+    api.users
+      .getMe()
+      .then(setUser)
+      .catch(() => router.push("/login"));
   }, [pathname, router]);
 
-  const navItems = [
-    { label: t("dashboard.overview"), href: "/dashboard", icon: LayoutDashboard },
-    { label: t("dashboard.profile"), href: "/dashboard/profile", icon: User },
-    { label: t("dashboard.security"), href: "/dashboard/security", icon: Shield },
-    { label: t("dashboard.devices"), href: "/dashboard/devices", icon: Laptop },
-    { label: t("dashboard.activity"), href: "/dashboard/activity", icon: History },
-    { label: t("dashboard.privacy"), href: "/dashboard/privacy", icon: FileCheck },
-    { label: t("dashboard.organizations"), href: "/dashboard/organizations", icon: Building2 },
-    { label: t("dashboard.developer"), href: "/dashboard/developer", icon: Code2 },
+  const groups: { title: string; items: NavItem[] }[] = [
+    {
+      title: t("dashboard.account"),
+      items: [
+        { label: t("dashboard.overview"), href: "/dashboard", icon: LayoutDashboard },
+        { label: t("dashboard.profile"), href: "/dashboard/profile", icon: User },
+        { label: t("dashboard.security"), href: "/dashboard/security", icon: Shield },
+        { label: t("dashboard.devices"), href: "/dashboard/devices", icon: Laptop },
+        { label: t("dashboard.activity"), href: "/dashboard/activity", icon: History },
+        { label: t("dashboard.privacy"), href: "/dashboard/privacy", icon: FileCheck },
+      ],
+    },
+    {
+      title: t("dashboard.methods"),
+      items: [
+        { label: t("dashboard.passkeys"), href: "/setup/passkey", icon: Fingerprint },
+        { label: t("dashboard.faceVerification"), href: "/setup/face", icon: ScanFace },
+      ],
+    },
+    {
+      title: t("dashboard.workspace"),
+      items: [
+        { label: t("dashboard.organizations"), href: "/dashboard/organizations", icon: Building2 },
+        { label: t("dashboard.developer"), href: "/dashboard/developer", icon: Code2 },
+      ],
+    },
   ];
 
+  const initial = (user?.firstName?.[0] || user?.email?.[0] || "U").toUpperCase();
+
   return (
-    <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row gap-8">
-      {/* Sidebar */}
-      <aside className="w-full md:w-64 shrink-0 space-y-6">
-        {/* User Card */}
-        <div className="glass-panel p-5 rounded-2xl flex items-center gap-3 border border-slate-700/80">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center font-bold text-white text-base shadow-md shadow-blue-600/30">
-            {user?.firstName ? user.firstName[0].toUpperCase() : "U"}
-          </div>
-          <div className="overflow-hidden">
-            <h4 className="text-sm font-bold text-white truncate">
-              {user?.firstName} {user?.lastName}
-            </h4>
-            <p className="text-xs text-slate-400 font-mono truncate">{user?.email}</p>
+    <div className="page-container flex flex-1 flex-col gap-8 py-8 md:flex-row md:gap-10">
+      <aside className="w-full shrink-0 md:w-56">
+        <div className="mb-6 flex items-center gap-3 px-2">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line-strong bg-surface-raised text-sm font-bold text-fg">
+            {initial}
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-fg">
+              {user ? `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim() || user.email : " "}
+            </p>
+            <p className="truncate text-xs text-fg-subtle">{user?.email ?? " "}</p>
           </div>
         </div>
 
-        {/* Navigation Tabs */}
-        <nav className="glass-panel p-2 rounded-2xl space-y-1 border border-slate-700/80">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
-                  active
-                    ? "bg-blue-600 text-white shadow-md shadow-blue-600/30"
-                    : "text-slate-300 hover:text-white hover:bg-slate-800/60"
-                }`}
-              >
-                <div className="flex items-center gap-2.5">
-                  <Icon className="w-4 h-4" />
-                  <span>{item.label}</span>
-                </div>
-                {active && <ChevronRight className="w-3.5 h-3.5" />}
-              </Link>
-            );
-          })}
+        <nav className="flex gap-6 overflow-x-auto pb-2 md:block md:space-y-6 md:overflow-visible md:pb-0">
+          {groups.map((group) => (
+            <div key={group.title} className="shrink-0">
+              <p className="eyebrow mb-2 hidden px-2 md:block">{group.title}</p>
+              <ul className="flex gap-1 md:block md:space-y-0.5">
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const active = pathname === item.href;
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        aria-current={active ? "page" : undefined}
+                        className={cn(
+                          "flex items-center gap-2.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-sm transition-colors",
+                          active
+                            ? "bg-surface-raised font-medium text-fg"
+                            : "text-fg-muted hover:bg-surface hover:text-fg"
+                        )}
+                      >
+                        <Icon className={cn("h-4 w-4", active ? "text-brand-400" : "text-fg-subtle")} strokeWidth={1.75} />
+                        {item.label}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
         </nav>
-
-        {/* Biometric Quick Setup Buttons */}
-        <div className="glass-panel p-4 rounded-2xl space-y-2 border border-slate-700/80">
-          <h5 className="text-[11px] uppercase font-bold text-slate-400 tracking-wider">
-            Biometric Enclave
-          </h5>
-          <Link
-            href="/setup/passkey"
-            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-blue-300 hover:bg-blue-500/10 transition-colors"
-          >
-            <Fingerprint className="w-4 h-4 text-blue-400" />
-            <span>Manage Passkeys</span>
-          </Link>
-          <Link
-            href="/setup/face"
-            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-purple-300 hover:bg-purple-500/10 transition-colors"
-          >
-            <ScanFace className="w-4 h-4 text-purple-400" />
-            <span>Camera Face Setup</span>
-          </Link>
-        </div>
       </aside>
 
-      {/* Main Content Pane */}
-      <section className="flex-1 min-w-0">{children}</section>
+      <section className="min-w-0 flex-1">{children}</section>
     </div>
   );
 }

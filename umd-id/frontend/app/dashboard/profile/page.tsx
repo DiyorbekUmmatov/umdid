@@ -108,10 +108,10 @@ export default function ProfilePage() {
       )}
 
       {/* Profile Form */}
-      <div className="glass-panel p-6 sm:p-8 rounded-2xl border border-slate-700/80 space-y-5">
+      <div className="surface p-6 sm:p-8 rounded-2xl border border-slate-700/80 space-y-5">
         <h3 className="text-base font-bold text-white flex items-center gap-2">
-          <User className="w-4 h-4 text-blue-400" />
-          <span>Personal Information</span>
+          <User className="w-4 h-4 text-fg-subtle" />
+          <span>Personal information</span>
         </h3>
 
         <form onSubmit={handleUpdateProfile} className="space-y-4">
@@ -175,7 +175,7 @@ export default function ProfilePage() {
           <button
             type="submit"
             disabled={saving}
-            className="px-5 py-2.5 rounded-xl font-semibold bg-blue-600 hover:bg-blue-500 text-white text-xs shadow-md transition-all flex items-center gap-2 disabled:opacity-50"
+            className="px-5 py-2.5 rounded-xl font-semibold bg-neutral-50 hover:bg-neutral-200 text-neutral-950 text-xs shadow-md transition-all flex items-center gap-2 disabled:opacity-50"
           >
             {saving && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
             <span>Save Profile</span>

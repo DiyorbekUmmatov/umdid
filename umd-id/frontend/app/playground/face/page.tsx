@@ -403,22 +403,22 @@ export default function FacePlaygroundPage() {
             Playgrounds
           </Link>
           <ChevronRight className="w-4 h-4" />
-          <span className="text-slate-200 font-medium">Face Verification &amp; PAD Playground (Stage 4.5)</span>
+          <span className="text-slate-200 font-medium">Face verification playground</span>
         </div>
 
         {/* Header Banner */}
         <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute top-0 right-0 w-80 h-80 bg-neutral-800/60 rounded-full blur-3xl pointer-events-none" />
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center space-x-3">
-                <div className="p-2.5 bg-blue-500/20 text-blue-400 rounded-lg border border-blue-500/30">
+                <div className="p-2.5 bg-neutral-800/60 text-blue-400 rounded-lg border border-line-strong">
                   <ScanFace className="w-7 h-7" />
                 </div>
                 <div>
                   <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-                    UMD Face Biometric Playground
-                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/40">
+                    Face verification playground
+                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-neutral-800/60 text-blue-400 border border-line-strong">
                       Phase 4 PAD &amp; Risk Fusion
                     </span>
                   </h1>
@@ -448,7 +448,7 @@ export default function FacePlaygroundPage() {
           <div className="mt-4 p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg flex items-start space-x-3 text-xs text-amber-300">
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
             <div>
-              <span className="font-semibold">Stage 4.5 Activation Guard Status:</span>{" "}
+              <span className="font-semibold">Activation guard:</span>{" "}
               Standalone biometric login stays <span className="font-mono font-bold">allow_face_standalone=false</span>{" "}
               unless calibrated risk fusion ({gateStatus?.calibrationOrigin || "DESIGN_TARGET_UNVERIFIED_CORPUS"}), pinned Track B ML ONNX weights, informed admin risk disclaimer, and a verified{" "}
               <span className="font-mono">&ge; 30,000</span>-comparison ISO/IEC 30107-3 evaluation gate are active.
@@ -510,7 +510,7 @@ export default function FacePlaygroundPage() {
             }`}
           >
             <Layers className="w-4 h-4" />
-            <span>Biometric Pipeline Stages</span>
+            <span>Pipeline</span>
           </button>
           <button
             onClick={() => setActiveTab("privacy")}
@@ -533,15 +533,15 @@ export default function FacePlaygroundPage() {
               <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg space-y-4">
                 <div className="flex items-center justify-between">
                   <h3 className="font-semibold text-slate-200 flex items-center gap-2">
-                    <Camera className="w-4 h-4 text-blue-400" />
-                    Live Camera Capture
+                    <Camera className="w-4 h-4 text-fg-subtle" />
+                    Camera
                   </h3>
                   <button
                     onClick={cameraActive ? stopCamera : startCamera}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-colors ${
                       cameraActive
                         ? "bg-red-500/20 text-red-300 border border-red-500/40 hover:bg-red-500/30"
-                        : "bg-blue-600 text-white hover:bg-blue-500"
+                        : "bg-neutral-50 text-neutral-950 hover:bg-neutral-200"
                     }`}
                   >
                     <Camera className="w-3.5 h-3.5" />
@@ -604,18 +604,18 @@ export default function FacePlaygroundPage() {
                       onClick={() => setConfidencePolicy("STANDARD")}
                       className={`p-2 rounded border text-left transition-colors ${
                         confidencePolicy === "STANDARD"
-                          ? "bg-blue-500/20 border-blue-500 text-blue-300 font-semibold"
+                          ? "bg-neutral-800/60 border-blue-500 text-blue-300 font-semibold"
                           : "bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700"
                       }`}
                     >
                       <div className="font-medium">STANDARD</div>
-                      <div className="text-[10px] text-slate-400">Threshold: 0.72 (Low-risk SaaS)</div>
+                      <div className="text-[10px] text-slate-400">Threshold: 0.72 (low-risk apps)</div>
                     </button>
                     <button
                       onClick={() => setConfidencePolicy("HIGH_ASSURANCE")}
                       className={`p-2 rounded border text-left transition-colors ${
                         confidencePolicy === "HIGH_ASSURANCE"
-                          ? "bg-blue-500/20 border-blue-500 text-blue-300 font-semibold"
+                          ? "bg-neutral-800/60 border-blue-500 text-blue-300 font-semibold"
                           : "bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700"
                       }`}
                     >
@@ -645,7 +645,7 @@ export default function FacePlaygroundPage() {
                   <button
                     disabled={loading || !status?.enrolled}
                     onClick={() => handleRunVerification("genuine")}
-                    className="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg text-sm shadow-md transition-colors flex items-center justify-center space-x-2 disabled:opacity-50"
+                    className="w-full py-2.5 px-4 bg-neutral-50 hover:bg-neutral-200 text-neutral-950 font-semibold rounded-lg text-sm shadow-md transition-colors flex items-center justify-center space-x-2 disabled:opacity-50"
                   >
                     <CheckCircle2 className="w-4 h-4" />
                     <span>Test Genuine (1:1 Match)</span>
@@ -666,8 +666,8 @@ export default function FacePlaygroundPage() {
             <div className="lg:col-span-6 space-y-4">
               <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg space-y-4">
                 <h3 className="font-semibold text-slate-200 flex items-center gap-2">
-                  <Cpu className="w-4 h-4 text-blue-400" />
-                  Score & Decision Inspector
+                  <Cpu className="w-4 h-4 text-fg-subtle" />
+                  Scores and decision
                 </h3>
 
                 {evaluation ? (
@@ -757,7 +757,7 @@ export default function FacePlaygroundPage() {
 
                     {/* Verification Message */}
                     <div className="p-3 bg-slate-950 rounded-lg border border-slate-800 text-xs text-slate-300">
-                      <div className="text-slate-400 mb-0.5">Engine Diagnostic Message:</div>
+                      <div className="text-slate-400 mb-0.5">Engine message:</div>
                       <div>{evaluation.message}</div>
                     </div>
                   </div>
@@ -776,7 +776,7 @@ export default function FacePlaygroundPage() {
                 <div className="flex items-center justify-between">
                   <h3 className="font-semibold text-slate-200 flex items-center gap-2">
                     <Shield className="w-4 h-4 text-emerald-400" />
-                    Stage 4.4/4.5 Risk Fusion &amp; Attack Simulator
+                    Risk scoring and attack simulation
                   </h3>
                   <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-300">
                     {gateStatus?.faceAntiSpoofingMode || "CHALLENGE_RESPONSE"}
@@ -788,7 +788,7 @@ export default function FacePlaygroundPage() {
                   <span className="text-slate-400">Active Gesture Guide ({gateStatus?.padActionCount ?? 2} steps):</span>
                   <div className="flex items-center gap-1.5 font-mono text-blue-300">
                     {(gateStatus?.requiredGestures || ["BLINK", "TURN_LEFT"]).map((g, idx) => (
-                      <span key={idx} className="px-2 py-0.5 rounded bg-blue-500/15 border border-blue-500/30">
+                      <span key={idx} className="px-2 py-0.5 rounded bg-neutral-800/60 border border-line-strong">
                         {idx + 1}. {g}
                       </span>
                     ))}
@@ -868,7 +868,7 @@ export default function FacePlaygroundPage() {
           <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-lg space-y-6 max-w-3xl mx-auto">
             <div className="space-y-1">
               <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-                <Eye className="w-5 h-5 text-blue-400" />
+                <Eye className="w-5 h-5 text-fg-subtle" />
                 Facial Biometric Enrollment Workflow
               </h3>
               <p className="text-xs text-slate-400">
@@ -894,7 +894,7 @@ export default function FacePlaygroundPage() {
               {!consentGranted && (
                 <button
                   onClick={() => setConsentModalOpen(true)}
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-medium transition-colors"
+                  className="px-4 py-2 bg-neutral-50 hover:bg-neutral-200 text-neutral-950 rounded-lg text-xs font-medium transition-colors"
                 >
                   Review & Sign Biometric Consent
                 </button>
@@ -926,7 +926,7 @@ export default function FacePlaygroundPage() {
               </div>
 
               {enrollChallenge && (
-                <div className="p-3 bg-blue-500/10 border border-blue-500/30 rounded-lg text-xs font-mono text-blue-300">
+                <div className="p-3 bg-neutral-800/60 border border-line-strong rounded-lg text-xs font-mono text-blue-300">
                   Active Challenge Nonce: {enrollChallenge}
                 </div>
               )}
@@ -938,7 +938,7 @@ export default function FacePlaygroundPage() {
         {activeTab === "pipeline" && (
           <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-lg space-y-6">
             <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-              <Layers className="w-5 h-5 text-blue-400" />
+              <Layers className="w-5 h-5 text-fg-subtle" />
               Decoupled Biometric Architecture
             </h3>
 
@@ -999,7 +999,7 @@ export default function FacePlaygroundPage() {
           <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-lg space-y-6 max-w-3xl mx-auto">
             <div className="space-y-1">
               <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-                <Shield className="w-5 h-5 text-blue-400" />
+                <Shield className="w-5 h-5 text-fg-subtle" />
                 Biometric Privacy & GDPR Article 17 Erasure
               </h3>
               <p className="text-xs text-slate-400">
@@ -1048,10 +1048,10 @@ export default function FacePlaygroundPage() {
 
         {/* Informed Consent Modal */}
         {consentModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
             <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl">
               <div className="flex items-center space-x-3">
-                <div className="p-2.5 bg-blue-500/20 text-blue-400 rounded-xl">
+                <div className="p-2.5 bg-neutral-800/60 text-blue-400 rounded-xl">
                   <Shield className="w-6 h-6" />
                 </div>
                 <div>
@@ -1101,7 +1101,7 @@ export default function FacePlaygroundPage() {
                 <button
                   disabled={!consentGranted}
                   onClick={() => setConsentModalOpen(false)}
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold disabled:opacity-50"
+                  className="px-4 py-2 bg-neutral-50 hover:bg-neutral-200 text-neutral-950 rounded-lg text-xs font-semibold disabled:opacity-50"
                 >
                   Confirm Consent
                 </button>

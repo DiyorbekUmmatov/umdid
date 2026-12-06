@@ -77,6 +77,18 @@ public class FaceBiometricService {
     private final TrackBPadProperties trackBPadProperties;
     private static final SecureRandom BROKER_NONCE_RNG = new SecureRandom();
 
+    /** Frame-based engine with multi-pose 3D liveness. Optional so unit tests can omit it. */
+    private uz.umd.id.biometric.faceservice.FaceServiceClient faceServiceClient;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setFaceServiceClient(uz.umd.id.biometric.faceservice.FaceServiceClient faceServiceClient) {
+        this.faceServiceClient = faceServiceClient;
+    }
+
+    private boolean faceServiceEnabled() {
+        return faceServiceClient != null && faceServiceClient.isEnabled();
+    }
+
     @org.springframework.beans.factory.annotation.Autowired
     public FaceBiometricService(
             BiometricEngineAdapter engineAdapter,
@@ -287,6 +299,18 @@ public class FaceBiometricService {
             requiredGestures = List.of("BLINK", "TURN_LEFT");
         }
 
+        if (faceServiceEnabled()) {
+            var poses = faceServiceClient.challenge("full");
+            return new FaceEnrollmentStartResponse(
+                    challengeToken,
+                    "Follow the head movements shown on screen.",
+                    Math.min(ttlSeconds, poses.expiresIn()),
+                    uz.umd.id.biometric.faceservice.FaceServiceClient.EMBEDDING_MODEL,
+                    poses.steps(),
+                    poses.id(),
+                    poses.steps());
+        }
+
         String gestureInstructions = "Perform the following gestures: " + String.join(" -> ", requiredGestures) +
                 ". Center face inside the oval, ensure good lighting, and look directly at camera.";
 
@@ -319,9 +343,7 @@ public class FaceBiometricService {
                 throw new BadRequestException("Missing active biometric consent");
             }
 
-            if (request.templateVector() == null || request.templateVector().isEmpty()) {
-                throw new BadRequestException("Missing biometric template data");
-            }
+            requireCaptureData(request.frameBased(), request.templateVector());
 
             var validated = challengeValidationService.verifyAndConsume(
                     request.challenge(),
@@ -359,9 +381,7 @@ public class FaceBiometricService {
                 throw new BadRequestException("Missing active biometric consent");
             }
 
-            if (request.templateVector() == null || request.templateVector().isEmpty()) {
-                throw new BadRequestException("Missing biometric template data");
-            }
+            requireCaptureData(request.frameBased(), request.templateVector());
 
             // Atomic single-use challenge consumption
             if (challengeConsumptionService != null) {
@@ -376,20 +396,41 @@ public class FaceBiometricService {
             challenge.setUsedAt(now);
         }
 
-        // 2. Active Liveness PAD Evaluation: server-evaluated (client livenessPassed ignored)
-        boolean serverLivenessPassed = evaluateActiveLiveness(
-                request.challenge(),
-                request.activeGesturePayload(),
-                project.getId(),
-                userId,
-                CHALLENGE_TYPE_ENROLL
-        );
+        boolean serverLivenessPassed;
+        double[] vector;
+        BiometricEngineAdapter.EnrollmentResult eval;
+        if (request.frameBased()) {
+            // 2+3. Frames analysed by the face service: detection, multi-pose 3D liveness,
+            // anti-spoofing texture model and SFace templates from several head angles.
+            var capture = faceServiceClient.enroll(request.poseChallengeId(), request.frames());
+            rejectUnlessLive(capture);
+            if (!"OK".equals(capture.outcome()) || capture.templates().isEmpty()) {
+                throw new BiometricException("Enrollment rejected by face service: " + capture.outcome());
+            }
+            serverLivenessPassed = true;
+            vector = uz.umd.id.biometric.faceservice.FaceServiceClient.pack(capture.templates());
+            eval = new BiometricEngineAdapter.EnrollmentResult(
+                    true,
+                    capture.checks().path("texture").asDouble(1.0),
+                    uz.umd.id.biometric.faceservice.FaceServiceClient.EMBEDDING_MODEL,
+                    uz.umd.id.biometric.faceservice.FaceServiceClient.EMBEDDING_DIM,
+                    null);
+        } else {
+            // 2. Active Liveness PAD Evaluation: server-evaluated (client livenessPassed ignored)
+            serverLivenessPassed = evaluateActiveLiveness(
+                    request.challenge(),
+                    request.activeGesturePayload(),
+                    project.getId(),
+                    userId,
+                    CHALLENGE_TYPE_ENROLL
+            );
 
-        // 3. Biometric engine validation
-        double[] vector = toDoubleArray(request.templateVector());
-        BiometricEngineAdapter.EnrollmentResult eval = engineAdapter.evaluateEnrollment(vector, serverLivenessPassed, request.qualityScore());
-        if (!eval.accepted()) {
-            throw new BiometricException("Enrollment rejected by biometric engine: " + eval.rejectionReason());
+            // 3. Biometric engine validation
+            vector = toDoubleArray(request.templateVector());
+            eval = engineAdapter.evaluateEnrollment(vector, serverLivenessPassed, request.qualityScore());
+            if (!eval.accepted()) {
+                throw new BiometricException("Enrollment rejected by biometric engine: " + eval.rejectionReason());
+            }
         }
 
         // 4. Encrypt template using Dual-Split DEK Broker when active (fallback to legacy KeyProvider in Phase 3 tests)
@@ -513,6 +554,13 @@ public class FaceBiometricService {
             requiredGestures = List.of("BLINK", "TURN_LEFT");
         }
 
+        if (faceServiceEnabled()) {
+            var poses = faceServiceClient.challenge("quick");
+            return new FaceVerificationStartResponse(
+                    challengeToken, "Follow the head movements shown on screen.",
+                    Math.min(ttlSeconds, poses.expiresIn()), poses.steps(), poses.id(), poses.steps());
+        }
+
         String promptText = "Perform gestures: " + String.join(" -> ", requiredGestures);
 
         return new FaceVerificationStartResponse(challengeToken, promptText, ttlSeconds, requiredGestures);
@@ -583,12 +631,11 @@ public class FaceBiometricService {
         FaceProfile enrolledProfile = faceProfileRepository.findByUserIdAndRevokedAtIsNull(user.getId())
                 .orElseThrow(() -> new BadRequestException("No enrolled face profile exists for user"));
 
-        if (request.templateVector() == null || request.templateVector().isEmpty()) {
-            throw new BadRequestException("Missing biometric vector in verification request");
-        }
+        requireCaptureData(request.frameBased(), request.templateVector());
 
-        // 2. Active Liveness PAD Evaluation: server-evaluated (client livenessPassed ignored)
-        boolean serverLivenessPassed = evaluateActiveLiveness(
+        // 2. Active Liveness PAD Evaluation: server-evaluated (client livenessPassed ignored).
+        // Frame-based captures are judged by the face service further down.
+        boolean serverLivenessPassed = request.frameBased() || evaluateActiveLiveness(
                 request.challenge(),
                 request.activeGesturePayload(),
                 project.getId(),
@@ -627,11 +674,39 @@ public class FaceBiometricService {
             Arrays.fill(decryptionKey, (byte) 0);
         }
         double[] enrolledVector = bytesToVector(decryptedBytes);
-        double[] capturedVector = toDoubleArray(request.templateVector());
 
         // 4. Biometric 1:1 verification
-        BiometricEngineAdapter.VerificationResult result = engineAdapter.verify(
-                capturedVector, enrolledVector, threshold, confidencePolicy, serverLivenessPassed);
+        BiometricEngineAdapter.VerificationResult result;
+        boolean faceServicePad = false;
+        if (request.frameBased()) {
+            if (!uz.umd.id.biometric.faceservice.FaceServiceClient.EMBEDDING_MODEL.equals(enrolledProfile.getModelVersion())) {
+                throw uz.umd.id.exception.FaceCaptureException.reenrollRequired();
+            }
+            var capture = faceServiceClient.verify(request.poseChallengeId(), request.frames(),
+                    uz.umd.id.biometric.faceservice.FaceServiceClient.unpack(enrolledVector));
+            if ("RETRY".equals(capture.outcome())) {
+                throw uz.umd.id.exception.FaceCaptureException.retry(capture.reason(), capture.step());
+            }
+            boolean live = capture.live();
+            boolean matched = live && "MATCH".equals(capture.outcome());
+            double score = capture.score() != null ? capture.score() : 0.0;
+            if (capture.threshold() != null) {
+                threshold = capture.threshold();
+            }
+            result = new BiometricEngineAdapter.VerificationResult(
+                    matched,
+                    score,
+                    live,
+                    matched ? null : (live ? "Face does not match the enrolled profile"
+                            : "Liveness check failed: the capture looks like a photo, a screen or a mask"),
+                    matched ? "HIGH" : "LOW",
+                    matched ? "MATCH" : (live ? "NO_MATCH" : "PAD_REJECTED"));
+            faceServicePad = live;
+        } else {
+            double[] capturedVector = toDoubleArray(request.templateVector());
+            result = engineAdapter.verify(
+                    capturedVector, enrolledVector, threshold, confidencePolicy, serverLivenessPassed);
+        }
 
         // 5. Audit log in face_verification_logs
         FaceVerificationLog auditLog = new FaceVerificationLog();
@@ -678,11 +753,11 @@ public class FaceBiometricService {
             log.warn("Phase 3 Safeguard: Standalone face authentication rejected for user {} because allowFaceStandalone is false in policy", user.getEmail());
             throw new UnauthorizedException("Standalone face authentication is currently disabled by project security policy. Phase 4 Presentation Attack Detection (PAD) is required before unattended standalone biometric login can be authorized.");
         }
-        if (!runtimeStandaloneAllowed) {
+        if (!runtimeStandaloneAllowed && !faceServicePad) {
             log.warn("Stage 4.5 Safeguard: Standalone face authentication blocked for user {} because empirical gate/calibration prerequisites are missing", user.getEmail());
             throw new UnauthorizedException("Standalone face authentication is blocked until Stage 4.5 statistical evaluation gate (>= 30,000 comparisons), Track B ML PAD, and empirical calibration are active.");
         }
-        if (policy != null && "HYBRID".equalsIgnoreCase(policy.getFaceAntiSpoofingMode())) {
+        if (!faceServicePad && policy != null && "HYBRID".equalsIgnoreCase(policy.getFaceAntiSpoofingMode())) {
             throw new UnauthorizedException("HYBRID standalone mode requires Stage 4.4/4.5 risk-evaluate flow with signed passive ML & stream provenance");
         }
 
@@ -703,6 +778,34 @@ public class FaceBiometricService {
         securityEventRepository.save(successEvent);
 
         return user;
+    }
+
+    /**
+     * With the face service enabled only camera frames are accepted: a template computed in
+     * the browser can be forged and says nothing about whether a live person was present.
+     */
+    private void requireCaptureData(boolean frameBased, List<Double> templateVector) {
+        if (frameBased) {
+            if (!faceServiceEnabled()) {
+                throw new BadRequestException("Frame-based face capture is not available: face service is not configured");
+            }
+            return;
+        }
+        if (faceServiceEnabled()) {
+            throw new BadRequestException("Client-computed face templates are not accepted. Capture camera frames instead.");
+        }
+        if (templateVector == null || templateVector.isEmpty()) {
+            throw new BadRequestException("Missing biometric template data");
+        }
+    }
+
+    private static void rejectUnlessLive(uz.umd.id.biometric.faceservice.FaceServiceClient.CaptureResult capture) {
+        if ("RETRY".equals(capture.outcome())) {
+            throw uz.umd.id.exception.FaceCaptureException.retry(capture.reason(), capture.step());
+        }
+        if ("LIVENESS_FAILED".equals(capture.outcome())) {
+            throw uz.umd.id.exception.FaceCaptureException.livenessFailed();
+        }
     }
 
     private boolean evaluateActiveLiveness(
@@ -965,12 +1068,17 @@ public class FaceBiometricService {
 
         var profileOpt = (userId != null) ? faceProfileRepository.findByUserIdAndRevokedAtIsNull(userId) : java.util.Optional.<FaceProfile>empty();
         var engineStatus = engineAdapter.getStatus();
+        boolean depthEngine = faceServiceEnabled();
+        String engineMode = depthEngine ? "FACE_SERVICE_3D" : engineStatus.mode();
+        String engineModel = depthEngine
+                ? uz.umd.id.biometric.faceservice.FaceServiceClient.EMBEDDING_MODEL
+                : engineStatus.modelVersion();
 
         if (profileOpt.isEmpty()) {
             return new FaceStatusResponse(
                     false,
-                    engineStatus.modelVersion(),
-                    engineStatus.mode(),
+                    engineModel,
+                    engineMode,
                     null,
                     0.0,
                     engineStatus.livenessSupported(),
@@ -986,7 +1094,7 @@ public class FaceBiometricService {
         return new FaceStatusResponse(
                 true,
                 profile.getModelVersion(),
-                engineStatus.mode(),
+                engineMode,
                 profile.getCreatedAt(),
                 profile.getEnrollmentQualityScore(),
                 profile.isLivenessVerified(),

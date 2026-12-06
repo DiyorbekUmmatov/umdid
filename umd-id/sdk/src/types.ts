@@ -65,18 +65,54 @@ export interface PasswordLoginInput {
   deviceFingerprint?: string;
 }
 
+/** Head pose the person is asked to hold, in the order the server chose. */
+export type FacePose = "CENTER" | "LEFT" | "RIGHT" | "UP" | "DOWN";
+
+/** One camera frame: an unmirrored JPEG (base64 or data URL) captured during pose step `step`. */
+export interface FaceFrame {
+  step: number;
+  image: string;
+}
+
+/** Returned by `startFaceEnrollment` / `startFaceLogin`: show `poseSteps` in order, then capture frames. */
+export interface FaceChallenge {
+  challenge: string;
+  /** Present when the 3D liveness engine is enabled. */
+  poseChallengeId?: string;
+  poseSteps?: FacePose[];
+  timeoutSeconds?: number;
+}
+
+export interface FaceLoginCompleteInput {
+  email: string;
+  challenge: string;
+  poseChallengeId: string;
+  /** 1-3 frames per pose step. */
+  frames: FaceFrame[];
+  deviceFingerprint?: string;
+}
+
+export interface FaceEnrollmentCompleteInput {
+  challenge: string;
+  poseChallengeId: string;
+  frames: FaceFrame[];
+  policyVersion?: string;
+}
+
+/**
+ * @deprecated Browser-computed templates are rejected when the 3D liveness engine is enabled.
+ * Use `startFaceLogin` + `completeFaceLogin` with camera frames.
+ */
 export interface FaceLoginInput {
   email: string;
   templateVector: number[];
-  /** Existing server challenge string (if already started separately); otherwise SDK calls `/face/verification/start` automatically */
   challenge?: string;
-  /** Active PAD gesture proof payload (`ActiveGesturePayload`) when required by project PAD policy */
   activeGesturePayload?: Record<string, unknown>;
-  /** Legacy advisory flag (used only when active PAD is not required) */
   livenessPassed?: boolean;
   deviceFingerprint?: string;
 }
 
+/** @deprecated Use `startFaceEnrollment` + `completeFaceEnrollment` with camera frames. */
 export interface FaceEnrollmentInput {
   templateVector: number[];
   consentGranted?: boolean;

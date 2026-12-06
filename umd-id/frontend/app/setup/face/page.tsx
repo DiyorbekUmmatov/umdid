@@ -1,20 +1,31 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Link from "next/link";
-import { ScanFace, ShieldAlert, CheckCircle2, AlertCircle, Trash2, Camera, Lock, RefreshCw, Cpu } from "lucide-react";
+import { AlertCircle, Box, CheckCircle2, Lock, RefreshCw, ScanFace, Shuffle, Trash2 } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
 import { api } from "@/lib/api";
-import { FaceCameraScanner } from "@/components/FaceCameraScanner";
-import type { ActiveGesturePayloadDto } from "@/lib/faceRecognition";
+import { FaceCameraScanner, describeFaceError, type FaceCapture } from "@/components/FaceCameraScanner";
+
+const DEPTH_ENGINE = "FACE_SERVICE_3D";
+const DEPTH_MODEL = "sface-2021dec";
+
+type FaceStatus = {
+  enrolled: boolean;
+  modelVersion?: string;
+  engineMode?: string;
+  enrolledAt?: string | null;
+};
 
 export default function SetupFacePage() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
 
-  const [status, setStatus] = useState<any>(null);
-  const [consentGranted, setConsentGranted] = useState(true);
+  const [status, setStatus] = useState<FaceStatus | null>(null);
+  const [consentGranted, setConsentGranted] = useState(false);
   const [enrollChallenge, setEnrollChallenge] = useState<string | null>(null);
   const [enrollGestures, setEnrollGestures] = useState<string[]>(["BLINK", "TURN_LEFT"]);
+  const [poseChallengeId, setPoseChallengeId] = useState<string | null>(null);
+  const [poseSteps, setPoseSteps] = useState<string[] | undefined>(undefined);
+  const [attempt, setAttempt] = useState(0);
   const [enrolling, setEnrolling] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,64 +37,62 @@ export default function SetupFacePage() {
 
   const loadFaceStatus = async () => {
     try {
-      setLoading(true);
-      const s = await api.face.getStatus();
-      setStatus(s);
+      setStatus(await api.face.getStatus());
     } catch {
-      // not enrolled
-    } finally {
-      setLoading(false);
+      setStatus({ enrolled: false });
     }
   };
 
+  const depthEngine = status?.engineMode === DEPTH_ENGINE;
+  const needsReenroll = !!status?.enrolled && depthEngine && status.modelVersion !== DEPTH_MODEL;
+
   const handleStartEnrollment = async () => {
     if (!consentGranted) {
-      setError("Explicit consent is required to process biometric data.");
+      setError(t("face.setup.consentRequired"));
       return;
     }
     setError(null);
     setSuccess(null);
     setLoading(true);
-
     try {
       const resp = await api.face.startEnrollment("v1.0", true);
       setEnrollChallenge(resp.challenge);
       if (Array.isArray(resp.requiredGestures) && resp.requiredGestures.length > 0) {
         setEnrollGestures(resp.requiredGestures);
       }
+      setPoseChallengeId(resp.poseChallengeId ?? null);
+      setPoseSteps(Array.isArray(resp.poseSteps) && resp.poseSteps.length > 0 ? resp.poseSteps : undefined);
+      setAttempt((n) => n + 1);
       setEnrolling(true);
     } catch (err: any) {
-      setError(err.message || "Failed to start face enrollment session.");
+      setError(describeFaceError(err, t));
     } finally {
       setLoading(false);
     }
   };
 
-  const handleFaceCaptured = async (data: {
-    templateVector: number[];
-    livenessPassed: boolean;
-    qualityScore: number;
-    activeGesturePayload?: ActiveGesturePayloadDto;
-  }) => {
+  const handleFaceCaptured = async (data: FaceCapture) => {
     if (!enrollChallenge) return;
     setLoading(true);
     setError(null);
-
     try {
-      await api.face.completeEnrollment({
-        challenge: enrollChallenge,
-        templateVector: data.templateVector,
-        livenessPassed: data.livenessPassed,
-        qualityScore: data.qualityScore,
-        policyVersion: "v1.0",
-        activeGesturePayload: data.activeGesturePayload,
-      });
-
-      setSuccess("Face template successfully computed, encrypted with AES-256-GCM, and enrolled!");
+      await api.face.completeEnrollment(
+        data.kind === "frames"
+          ? { challenge: enrollChallenge, policyVersion: "v1.0", poseChallengeId: poseChallengeId ?? undefined, frames: data.frames }
+          : {
+              challenge: enrollChallenge,
+              policyVersion: "v1.0",
+              templateVector: data.templateVector,
+              livenessPassed: data.livenessPassed,
+              qualityScore: data.qualityScore,
+              activeGesturePayload: data.activeGesturePayload,
+            }
+      );
+      setSuccess(t("face.enrolledOk"));
       setEnrolling(false);
       await loadFaceStatus();
     } catch (err: any) {
-      setError(err.message || "Enrollment rejected by biometric engine.");
+      setError(describeFaceError(err, t, poseSteps));
       setEnrolling(false);
     } finally {
       setLoading(false);
@@ -91,132 +100,146 @@ export default function SetupFacePage() {
   };
 
   const handleDeleteProfile = async () => {
-    if (!confirm("Are you sure you want to permanently delete your biometric face template?")) return;
+    if (!confirm(t("face.setup.deleteConfirm"))) return;
+    setError(null);
     try {
       await api.face.deleteProfile();
-      setSuccess("Biometric template sanitized and deleted.");
+      setSuccess(t("face.setup.deleted"));
       await loadFaceStatus();
     } catch (err: any) {
-      setError(err.message || "Failed to delete biometric profile.");
+      setError(err?.message || t("face.retry.UNKNOWN"));
     }
   };
 
+  const enrolledDate =
+    status?.enrolledAt &&
+    new Date(status.enrolledAt).toLocaleDateString(locale === "en" ? "en-GB" : locale === "ru" ? "ru-RU" : "uz-UZ", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+
   return (
-    <div className="max-w-4xl mx-auto px-4 py-10 w-full space-y-8">
-      {/* Page Header */}
-      <div>
-        <div className="flex items-center gap-2 text-xs font-mono uppercase text-purple-400 font-semibold mb-1">
-          <ScanFace className="w-4 h-4" />
-          <span>Independent Biometric Recognition</span>
-        </div>
-        <h1 className="text-3xl font-extrabold text-white">{t("face.title")}</h1>
-        <p className="text-sm text-slate-400 mt-1">{t("face.subtitle")}</p>
-      </div>
+    <div className="w-full">
+      <header>
+        <h1 className="text-3xl font-bold tracking-[-0.03em] text-fg">{t("face.title")}</h1>
+        <p className="mt-2 max-w-2xl text-sm text-fg-muted">{t("face.subtitle")}</p>
+      </header>
 
-      {/* Alerts */}
-      {error && (
-        <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 flex items-start gap-2.5 text-xs text-red-300">
-          <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-          <span>{error}</span>
-        </div>
-      )}
-      {success && (
-        <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-start gap-2.5 text-xs text-emerald-300">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-          <span>{success}</span>
-        </div>
-      )}
-
-      {/* Current Face Profile Status Card */}
-      <div className="glass-panel p-6 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border border-slate-700/80">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-purple-600/20 border border-purple-500/30 flex items-center justify-center text-purple-400">
-            <ScanFace className="w-6 h-6" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h4 className="text-base font-bold text-white">Enrolled Face Status</h4>
-              <span className={`px-2 py-0.5 rounded text-[11px] font-semibold ${status?.enrolled ? "bg-emerald-500/20 text-emerald-400" : "bg-slate-700 text-slate-300"}`}>
-                {status?.enrolled ? "Enrolled & Active" : "Not Enrolled"}
-              </span>
+      <div className="mt-8 grid gap-6 xl:grid-cols-[1fr_280px]">
+        <div className="space-y-6">
+          {error && (
+            <div className="alert alert-error" role="alert">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>{error}</span>
             </div>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Engine Mode: <strong className="text-purple-300 font-mono">{status?.engineMode || "LOCAL_ENGINE"}</strong> • Model: <strong className="font-mono text-slate-300">{status?.modelVersion || "v1.2-facenet-512"}</strong>
-            </p>
-          </div>
-        </div>
+          )}
+          {success && (
+            <div className="alert alert-success" role="status">
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
+              <span>{success}</span>
+            </div>
+          )}
+          {needsReenroll && (
+            <div className="alert alert-warning">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>{t("face.retry.REENROLL")}</span>
+            </div>
+          )}
 
-        {status?.enrolled && (
-          <button
-            onClick={handleDeleteProfile}
-            className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400 transition-colors flex items-center gap-1.5"
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-            <span>{t("face.deleteProfile")}</span>
-          </button>
-        )}
-      </div>
+          {/* Status */}
+          <section className="surface flex flex-col gap-4 rounded-2xl p-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-4">
+              <div className="icon-tile h-11 w-11 text-fg">
+                <ScanFace className="h-5 w-5" strokeWidth={1.75} />
+              </div>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-base font-bold text-fg">{t("face.setup.statusTitle")}</h2>
+                  {status === null ? (
+                    <span className="badge badge-neutral">…</span>
+                  ) : status.enrolled ? (
+                    <span className="badge badge-success">{t("face.setup.active")}</span>
+                  ) : (
+                    <span className="badge badge-neutral">{t("face.setup.notSetUp")}</span>
+                  )}
+                </div>
+                <p className="mt-1 text-xs text-fg-subtle">
+                  {status?.enrolled && enrolledDate ? `${t("face.setup.enrolledOn")} ${enrolledDate} · ` : ""}
+                  {status?.engineMode ? (depthEngine ? t("face.scanner.depthCheck") : t("face.scanner.legacyCheck")) : ""}
+                </p>
+              </div>
+            </div>
 
-      {/* Enrollment Scanner Section */}
-      {!enrolling ? (
-        <div className="glass-panel-glow p-8 rounded-3xl space-y-6">
-          <div className="space-y-2">
-            <h3 className="text-xl font-bold text-white flex items-center gap-2">
-              <Camera className="w-5 h-5 text-purple-400" />
-              <span>{t("face.startEnrollment")}</span>
-            </h3>
-            <p className="text-xs text-slate-300 leading-relaxed max-w-2xl">
-              When enrollment begins, your camera will activate to extract facial landmarks and verify genuine liveness. Raw face photographs are never permanently stored.
-            </p>
-          </div>
+            {status?.enrolled && !enrolling && (
+              <button onClick={handleDeleteProfile} className="btn btn-danger btn-sm">
+                <Trash2 className="h-3.5 w-3.5" />
+                {t("face.deleteProfile")}
+              </button>
+            )}
+          </section>
 
-          {/* Privacy Consent Box */}
-          <div className="p-4 rounded-xl bg-navy-900 border border-slate-700/80 space-y-2 text-xs">
-            <label className="flex items-start gap-2.5 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={consentGranted}
-                onChange={(e) => setConsentGranted(e.target.checked)}
-                className="mt-0.5 rounded border-slate-700 text-purple-600 focus:ring-purple-500"
+          {/* Enrollment */}
+          {!enrolling ? (
+            <section className="surface rounded-2xl p-6 sm:p-8">
+              <h2 className="text-lg font-bold text-fg">
+                {status?.enrolled ? t("face.setup.reenrollTitle") : t("face.setup.enrollTitle")}
+              </h2>
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-fg-muted">{t("face.scanner.enrollHint")}</p>
+
+              <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-surface-sunken p-4 text-sm">
+                <input
+                  type="checkbox"
+                  checked={consentGranted}
+                  onChange={(e) => setConsentGranted(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0"
+                />
+                <span className="text-fg-muted">{t("face.setup.consent")}</span>
+              </label>
+
+              <button
+                onClick={handleStartEnrollment}
+                disabled={loading || !consentGranted}
+                className="btn btn-primary mt-6"
+              >
+                {loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <ScanFace className="h-4 w-4" />}
+                {t("face.setup.openCamera")}
+              </button>
+            </section>
+          ) : (
+            <section className="surface flex flex-col items-center rounded-2xl p-6 sm:p-8">
+              <FaceCameraScanner
+                key={attempt}
+                mode="enroll"
+                poseSteps={poseSteps}
+                requiredGestures={enrollGestures}
+                onCapture={handleFaceCaptured}
+                isLoading={loading}
               />
-              <span className="text-slate-200">
-                I give explicit consent for UMD ID to process encrypted facial feature vectors in accordance with GDPR biometric regulations (Policy v1.0).
-              </span>
-            </label>
-          </div>
-
-          <button
-            onClick={handleStartEnrollment}
-            disabled={loading || !consentGranted}
-            className="px-6 py-3 rounded-xl font-semibold bg-gradient-to-r from-purple-700 via-indigo-700 to-purple-800 hover:from-purple-600 hover:to-indigo-600 text-white text-sm shadow-xl shadow-purple-600/25 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
-          >
-            {loading && <RefreshCw className="w-4 h-4 animate-spin" />}
-            <ScanFace className="w-4 h-4" />
-            <span>Open Biometric Camera</span>
-          </button>
+              <button onClick={() => setEnrolling(false)} className="btn btn-ghost btn-sm mt-6">
+                {t("face.setup.cancel")}
+              </button>
+            </section>
+          )}
         </div>
-      ) : (
-        <div className="glass-panel-glow p-8 rounded-3xl flex flex-col items-center space-y-6">
-          <div className="text-center">
-            <h3 className="text-lg font-bold text-white">Live Camera Enrollment</h3>
-            <p className="text-xs text-slate-400 mt-1">{t("face.cameraPrompt")}</p>
-          </div>
 
-          <FaceCameraScanner
-            mode="enroll"
-            requiredGestures={enrollGestures}
-            onCapture={handleFaceCaptured}
-            isLoading={loading}
-          />
-
-          <button
-            onClick={() => setEnrolling(false)}
-            className="px-4 py-2 rounded-xl text-xs text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
-          >
-            Cancel Enrollment
-          </button>
-        </div>
-      )}
+        {/* How it works */}
+        <aside className="h-fit rounded-2xl border border-line p-6">
+          <p className="eyebrow">{t("face.setup.howTitle")}</p>
+          <ol className="mt-5 space-y-5">
+            {[Shuffle, Box, Lock].map((Icon, i) => (
+              <li key={i} className="flex gap-3">
+                <Icon className="mt-0.5 h-4 w-4 shrink-0 text-fg-subtle" strokeWidth={1.75} />
+                <div>
+                  <h3 className="text-sm font-semibold text-fg">{t(`face.setup.how.${i}.title`)}</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-fg-muted">{t(`face.setup.how.${i}.body`)}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-6 border-t border-line pt-5 text-xs leading-relaxed text-fg-subtle">{t("face.setup.limits")}</p>
+        </aside>
+      </div>
     </div>
   );
 }

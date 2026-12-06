@@ -1,23 +1,25 @@
 {
   "brand": {
     "name": "UMD ID",
-    "tagline": "Mustaqil Biometrik Identifikatsiya Platformasi",
-    "description": "FIDO2 / WebAuthn passkey va mustaqil yuzni tanish texnologiyasi bilan xavfsiz autentifikatsiya."
+    "tagline": "Passkey va yuz orqali autentifikatsiya",
+    "description": "Veb va mobil mahsulotlar uchun parolsiz kirish: FIDO2 passkey va jonlilik tekshiruvi bilan yuzni tanish."
   },
   "nav": {
     "features": "Imkoniyatlar",
     "security": "Xavfsizlik",
-    "architecture": "Arxitektura",
     "login": "Kirish",
-    "register": "Ro'yxatdan o'tish",
-    "dashboard": "Boshqaruv paneli",
-    "logout": "Chiqish"
+    "register": "Boshlash",
+    "dashboard": "Kabinet",
+    "logout": "Chiqish",
+    "developers": "Dasturchilar uchun",
+    "pricing": "Tariflar",
+    "account": "Hisob"
   },
   "auth": {
-    "loginTitle": "UMD ID tizimiga kirish",
-    "loginSubtitle": "Biometriya yoki passkey orqali parolsiz kiring",
-    "registerTitle": "UMD ID hisobini ochish",
-    "registerSubtitle": "Yuqori xavfsizlikka ega biometrik hisobingizni yarating",
+    "loginTitle": "UMD ID'ga kirish",
+    "loginSubtitle": "Passkey, yuz yoki parol orqali kiring.",
+    "registerTitle": "Hisob yaratish",
+    "registerSubtitle": "Bir daqiqa vaqt oladi. Passkey va yuz orqali kirishni keyin qo'shishingiz mumkin.",
     "emailOrPhone": "Email yoki telefon raqami",
     "password": "Parol",
     "confirmPassword": "Parolni tasdiqlang",
@@ -26,20 +28,28 @@
     "phoneNumber": "Telefon raqami",
     "rememberMe": "Eslab qolish",
     "forgotPassword": "Parolni unutdingizmi?",
-    "loginWithPasskey": "Passkey bilan kirish (Face ID / Windows Hello)",
-    "loginWithFace": "Yuzni tanish orqali kirish (Kamera)",
+    "loginWithPasskey": "Passkey orqali davom etish",
+    "loginWithFace": "Yuzni tekshirish orqali davom etish",
     "loginWithPassword": "Parol bilan kirish",
     "alreadyHaveAccount": "Hisobingiz bormi?",
     "dontHaveAccount": "Hisobingiz yo'qmi?",
     "termsConsent": "Foydalanish shartlari va Maxfiylik siyosatiga roziman",
-    "biometricConsent": "Biometrik ma'lumotlarni shifrlangan holda qayta ishlashga rozilik beraman",
+    "biometricConsent": "Yuz shablonimni shifrlangan holda qayta ishlashga roziman",
     "or": "yoki",
     "submit": "Tasdiqlash",
-    "processing": "Tekshirilmoqda..."
+    "processing": "Tekshirilmoqda...",
+    "recover": "Qurilmangizga kirish yo'qoldimi?",
+    "recoverLink": "Tiklash kodidan foydalaning",
+    "createAccount": "Hisob yaratish",
+    "faceModalTitle": "Yuzni tekshirish",
+    "faceModalHint": "Kameraga qarang. Hisob:",
+    "cancel": "Bekor qilish",
+    "emailFirst": "Yuz orqali kirish uchun avval hisobingiz emailini kiriting.",
+    "faceVerified": "Yuz tasdiqlandi. O‘tilmoqda…"
   },
   "passkey": {
-    "title": "Passkey sozlamalari",
-    "subtitle": "Qurilma biometriyasi (Face ID, Touch ID, Windows Hello) orqali parolsiz kirish",
+    "title": "Passkey",
+    "subtitle": "Qurilmaning o'rnatilgan biometriyasi yoki xavfsizlik kaliti orqali kirish.",
     "registerNew": "Yangi Passkey qo'shish",
     "deviceLabel": "Qurilma nomi",
     "registeredDevices": "Ro'yxatdan o'tgan qurilmalar",
@@ -49,8 +59,8 @@
     "supported": "Ushbu brauzer WebAuthn passkey texnologiyasini to'liq qo'llab-quvvatlaydi"
   },
   "face": {
-    "title": "Mustaqil Yuzni Tanish Tizimi",
-    "subtitle": "Kamera orqali real vaqtda jonlilikni tekshirish va biometrik solishtirish",
+    "title": "Yuzni tekshirish",
+    "subtitle": "Kamera orqali kirish uchun yuzingizni ro'yxatdan o'tkazing. Faqat shifrlangan shablon saqlanadi.",
     "startEnrollment": "Yuzni ro'yxatga olish",
     "cameraPrompt": "Kameraga to'g'ri qarang va yuzingizni belgilangan doirada saqlang",
     "livenessChecking": "Jonlilik tekshirilmoqda: ko'zingizni yuming yoki biroz qimirlang...",
@@ -58,7 +68,82 @@
     "deleteProfile": "Biometrik ma'lumotlarni o'chirish",
     "qualityScore": "Biometrik sifat ko'rsatkichi",
     "modelVersion": "Model versiyasi",
-    "encryptionStatus": "AES-256-GCM bilan shifrlangan"
+    "encryptionStatus": "AES-256-GCM bilan shifrlangan",
+    "enrolledOk": "Yuz qo‘shildi. Besh tomondan olingan tasvirlar AES-256-GCM bilan shifrlandi, fotosuratlar saqlanmaydi.",
+    "pose": {
+      "CENTER": "To‘g‘ri kameraga qarang",
+      "LEFT": "Boshingizni chapga buring",
+      "RIGHT": "Boshingizni o‘ngga buring",
+      "UP": "Iyagingizni ko‘taring",
+      "DOWN": "Iyagingizni tushiring"
+    },
+    "scanner": {
+      "starting": "Kamera yoqilmoqda…",
+      "position": "Yuzingizni oval ichiga joylang",
+      "holdStill": "Qimirlamang",
+      "analyzing": "Hajm va shaxs tekshirilmoqda…",
+      "depthCheck": "3D jonlilik tekshiruvi",
+      "legacyCheck": "Oddiy tekshiruv (3D emas)",
+      "enrollHint": "Yuzingizni bir necha tomondan tasodifiy tartibda suratga olamiz. Foto yoki ekran bu harakatlarni takrorlay olmaydi.",
+      "cameraRequired": "Kameraga ruxsat kerak",
+      "retry": "Qayta urinish",
+      "denied": "Kameraga ruxsat berilmadi. Brauzer sozlamalarida ruxsat bering va qayta urining.",
+      "noCamera": "Kamera topilmadi.",
+      "busy": "Kamera boshqa dastur tomonidan band.",
+      "unsupported": "Brauzer bu yerda kameradan foydalana olmaydi. Saytni HTTPS orqali Chrome, Safari yoki Edge’da oching."
+    },
+    "retry": {
+      "POSE_NOT_REACHED": "Harakat yetarlicha aniq emas edi. Ushbu qadamda kuchliroq harakat qiling:",
+      "NO_FACE": "Yuz topilmadi. Kameraga qarang.",
+      "MULTIPLE_FACES": "Kadrda faqat bitta odam bo‘lishi kerak.",
+      "FACE_TOO_SMALL": "Kameraga yaqinroq keling.",
+      "BAD_POSE": "Boshingizni tik tuting va juda ko‘p burmang.",
+      "TOO_DARK": "Juda qorong‘i. Oldingizga yorug‘lik qo‘shing.",
+      "TOO_BRIGHT": "Yuzingizda yorug‘lik juda kuchli.",
+      "BLURRY": "Tasvir xira. Biroz sekinroq harakat qiling.",
+      "FACE_CHANGED": "Kadrlar orasida yuz o‘zgardi. Qayta urining.",
+      "DUPLICATE_FRAMES": "Kamera bir xil kadrlar yubordi. Qayta urining.",
+      "INVALID_IMAGE": "Kadrni o‘qib bo‘lmadi. Qayta urining.",
+      "CHALLENGE_EXPIRED": "Vaqt tugadi. Qaytadan boshlang.",
+      "TOO_FAST": "Inson uchun juda tez. Qaytadan boshlang.",
+      "FRAME_COUNT": "Kadrlar yetishmayapti. Qayta urining.",
+      "FRAME_ORDER": "Kadrlar tartibsiz keldi. Qayta urining.",
+      "LIVENESS": "Jonlilik tekshiruvidan o‘tmadi: foto, ekran yoki niqobga o‘xshaydi.",
+      "REENROLL": "Yuz profili eski dvigatel bilan yaratilgan. Xavfsizlik sozlamalarida yuzni qayta ro‘yxatdan o‘tkazing.",
+      "UNKNOWN": "Yuz tekshiruvi muvaffaqiyatsiz. Qayta urining.",
+      "UNAVAILABLE": "Yuz tekshiruvi vaqtincha ishlamayapti. Birozdan keyin urinib ko'ring."
+    },
+    "setup": {
+      "back": "Xavfsizlik sozlamalari",
+      "statusTitle": "Yuz profili",
+      "active": "Faol",
+      "notSetUp": "Sozlanmagan",
+      "enrolledOn": "Ro'yxatdan o'tgan",
+      "enrollTitle": "Yuz orqali kirishni sozlash",
+      "reenrollTitle": "Qayta ro'yxatdan o'tish",
+      "consent": "UMD ID kirish uchun shifrlangan shablon yaratish maqsadida yuzimni qayta ishlashiga roziman. Suratlar saqlanmaydi. Shablonni istalgan vaqtda o'chirishim mumkin (biometrik siyosat v1.0).",
+      "consentRequired": "Kamerani yoqishdan oldin rozilik berish kerak.",
+      "openCamera": "Kamerani yoqish",
+      "cancel": "Bekor qilish",
+      "deleteConfirm": "Yuz profilini o'chirasizmi? Qayta ro'yxatdan o'tmaguningizcha yuz orqali kira olmaysiz.",
+      "deleted": "Yuz profili o'chirildi.",
+      "howTitle": "Tekshiruv qanday ishlaydi",
+      "how": [
+        {
+          "title": "Tasodifiy harakatlar",
+          "body": "Server tanlagan tartibda boshingizni burish va egish so'raladi. Tartib har safar yangi va 60 soniya amal qiladi."
+        },
+        {
+          "title": "Bir necha burchakdan chuqurlik",
+          "body": "Yuzdagi beshta nuqta barcha kadrlarda kuzatiladi. Haqiqiy boshda burun ko'z va og'izdan boshqacha siljiydi; suratda yoki ekranda ular birga harakatlanadi."
+        },
+        {
+          "title": "Shifrlangan shablonlar",
+          "body": "Faqat AES-256-GCM bilan shifrlangan raqamli shablonlar saqlanadi. Kamera kadrlari tekshiruvdan keyin o'chiriladi."
+        }
+      ],
+      "limits": "Faqat kameraga asoslangan hech bir tekshiruv mukammal emas. 3D niqob yoki sifatli video baribir o'tishi mumkin, shuning uchun yuqori xavfli kirish uchun yuz orqali kirishni passkey bilan birga ishlating."
+    }
   },
   "dashboard": {
     "welcome": "Xush kelibsiz",
@@ -67,17 +152,38 @@
     "profile": "Profil",
     "security": "Xavfsizlik",
     "devices": "Qurilmalar",
-    "activity": "Harakatlar tarixi",
-    "privacy": "Maxfiylik va Rozilik",
-    "organizations": "SaaS Portal",
-    "developer": "Dasturchi & SDK",
+    "activity": "Faollik",
+    "privacy": "Maxfiylik",
+    "organizations": "Tashkilotlar",
+    "developer": "Dasturchilar",
     "activeSessions": "Faol sessiyalar",
     "recentLogins": "So'nggi kirishlar",
-    "logoutAll": "Barcha qurilmalardan chiqish"
+    "logoutAll": "Barcha qurilmalardan chiqish",
+    "overviewSubtitle": "Kirish usullaringiz va so'nggi faollik.",
+    "methods": "Kirish usullari",
+    "passkeys": "Passkey",
+    "faceVerification": "Yuzni tekshirish",
+    "notConfigured": "Sozlanmagan",
+    "configured": "Faol",
+    "enrolled": "Ro'yxatdan o'tgan",
+    "manage": "Boshqarish",
+    "setUp": "Sozlash",
+    "recommendations": "Tavsiyalar",
+    "viewAll": "Barchasi",
+    "noLogins": "Hali kirishlar yo'q.",
+    "success": "Muvaffaqiyatli",
+    "failed": "Xato",
+    "scoreHigh": "Kuchli",
+    "scoreGood": "Yaxshi",
+    "scoreLow": "E'tibor talab qiladi",
+    "passkeyHint": "Qurilma biometriyasi: Touch ID, Face ID, Windows Hello.",
+    "faceHint": "Kamera orqali tekshirish, jonlilik nazorati bilan.",
+    "account": "Hisob",
+    "workspace": "Ish maydoni"
   },
   "saas": {
-    "title": "UMD SaaS Tashkilot va Loyiha Portali",
-    "subtitle": "Ko'p ijarachili tashkilotlar, jamoa RBAC rollari, API kalitlar, ruxsat etilgan domenlar, siyosatlar, modul bog'liqliklari va analitikani boshqaring.",
+    "title": "Tashkilotlar va loyihalar",
+    "subtitle": "Tashkilotlar, jamoa rollari, loyihalar, API kalitlar, domenlar, siyosatlar va statistikani boshqaring.",
     "organizations": "Tashkilotlar",
     "createOrg": "Tashkilot yaratish",
     "orgName": "Tashkilot nomi",
@@ -89,9 +195,9 @@
     "projName": "Loyiha nomi",
     "projId": "Loyiha identifikatori",
     "environment": "Muhit (Env)",
-    "teamMembers": "Jamoa a'zolari va RBAC",
+    "teamMembers": "Jamoa a'zolari",
     "inviteEmail": "Hamkasb emaili",
-    "role": "RBAC roli",
+    "role": "Rol",
     "inviteBtn": "Taklif qilish",
     "apiKeys": "API kalitlar (Credentials)",
     "keyName": "Kalit nomi",
@@ -127,14 +233,14 @@
     "auditLogs": "Xavfsizlik va kirish auditi"
   },
   "developer": {
-    "title": "Dasturchi Portali, SDK va Webhooklar",
-    "subtitle": "@umd-id/sdk bilan passkey va yuz biometriyasini 10 qatordan kam kodda ulang, HMAC-SHA256 webhooklarni sozlang va OpenAPI ni ko'ring.",
-    "tabSdk": "SDK Tezkor Start (<10 qator)",
-    "tabWebhooks": "Webhooklar va HMAC Imzo",
-    "tabOpenApi": "OpenAPI Katalog",
+    "title": "Dasturchilar uchun",
+    "subtitle": "@umd-id/sdk orqali passkey va yuzni tekshirishni ulang, imzolangan webhook'larni sozlang va API ma'lumotnomasini ko'ring.",
+    "tabSdk": "SDK: tez boshlash",
+    "tabWebhooks": "Webhook'lar",
+    "tabOpenApi": "API ma'lumotnomasi",
     "selectOrgProj": "Tanlangan Tashkilot va Loyiha",
-    "noOrgs": "SDK va webhooklarni sozlash uchun avval SaaS Portalda tashkilot va loyiha yarating.",
-    "goToSaas": "SaaS Portalga o'tish",
+    "noOrgs": "Webhook'larni sozlash va loyiha uchun SDK misollarini olish uchun avval tashkilot va loyiha yarating.",
+    "goToSaas": "Tashkilotlarga o'tish",
     "registerWebhook": "Yangi Webhook qo'shish",
     "webhookUrl": "Endpoint manzili (https://... yoki http://localhost:...)",
     "webhookDesc": "Tavsif",
@@ -147,6 +253,283 @@
     "deliveries": "So'nggi Webhook yuborishlari",
     "verifyTitle": "Interaktiv HMAC Imzo Tekshirgich",
     "verifyBtn": "X-UMD-Signature ni tekshirish",
-    "openSwagger": "To'liq Swagger UI ni ochish"
+    "openSwagger": "Swagger UI'ni ochish"
+  },
+  "landing": {
+    "eyebrow": "Passkey · Yuzni tekshirish · REST API",
+    "title": "Mahsulotingiz uchun parolsiz kirish",
+    "subtitle": "UMD ID har qanday veb yoki mobil ilovaga passkey va jonlilik tekshiruvi bilan yuzni tanishni qo'shadi. Tayyor portal sifatida ishlating yoki REST API va TypeScript SDK orqali ulang.",
+    "ctaPrimary": "Hisob yaratish",
+    "ctaSecondary": "API hujjatlari",
+    "note": "Yuz rasmlari saqlanmaydi. Shablonlar AES-256-GCM bilan shifrlanadi.",
+    "methodsEyebrow": "Kirish usullari",
+    "methodsTitle": "Ikki kuchli usul, bitta integratsiya",
+    "methodsSubtitle": "Qurilma qo'llab-quvvatlasa passkey, qo'llab-quvvatlamasa yuzni tekshirishni taklif qiling. Foydalanuvchi tanlaydi, nimaga ruxsat berilishini siyosatingiz belgilaydi.",
+    "passkeyTitle": "Passkey (FIDO2 / WebAuthn)",
+    "passkeyBody": "Face ID, Touch ID, Windows Hello yoki Android qurilmasi orqali kirish. Maxfiy kalit foydalanuvchi qurilmasidan chiqmaydi.",
+    "passkeyPoints": [
+      "Fishingga chidamli: kalit domeningizga bog'langan",
+      "Imzo hisoblagichi klonlangan qurilmalarni aniqlaydi",
+      "O'rnatilgan va tashqi xavfsizlik kalitlari bilan ishlaydi"
+    ],
+    "faceTitle": "Yuzni tekshirish",
+    "faceBody": "Istalgan brauzerda kamera orqali kirish. Yuzlarni solishtirishdan oldin server kamera oldida haqiqiy hajmli bosh borligini tekshiradi.",
+    "facePoints": [
+      "3D tekshiruv: bosh tasodifiy tartibda bir necha burchakdan ko'riladi",
+      "Bosma suratlar va telefon yoki monitor ekranlarini rad etadi",
+      "Shablonlar shifrlangan; kadrlar hech qachon saqlanmaydi"
+    ],
+    "stepsEyebrow": "Integratsiya",
+    "stepsTitle": "Bir kunda ishga tushiring",
+    "steps": [
+      {
+        "title": "Loyiha yarating",
+        "body": "Tashkilot oching, jamoangizni taklif qiling va muhitni tanlang."
+      },
+      {
+        "title": "Kirishni sozlang",
+        "body": "Ruxsat etilgan domenlarni qo'shing, API kalit yarating va autentifikatsiya siyosatini belgilang."
+      },
+      {
+        "title": "Ulang",
+        "body": "REST API'ni chaqiring yoki @umd-id/sdk'ni o'rnating. Har bir kirish uchun imzolangan webhook oling."
+      }
+    ],
+    "securityEyebrow": "Xavfsizlik",
+    "securityTitle": "Auditorga tushuntirsa bo'ladigan xavfsizlik",
+    "securityItems": [
+      {
+        "title": "Shifrlangan shablonlar",
+        "body": "Har bir yozuv uchun alohida IV bilan AES-256-GCM. Shifrlash kalitlari muhitdan beriladi va PostgreSQL'da saqlanmaydi."
+      },
+      {
+        "title": "Bir martalik challenge",
+        "body": "Har bir passkey va yuz tekshiruvi faqat bir marta ishlatiladigan qisqa muddatli tasodifiy challenge'dan foydalanadi."
+      },
+      {
+        "title": "Tenantlar izolyatsiyasi",
+        "body": "Tashkilotlar, loyihalar va foydalanuvchilar ma'lumotlar darajasida ajratilgan va integratsion testlar bilan qoplangan."
+      },
+      {
+        "title": "Ruxsat etilgan domenlar",
+        "body": "API so'rovlari va WebAuthn origin'lari har bir loyihaning ruxsat etilgan domenlari bilan tekshiriladi."
+      },
+      {
+        "title": "Imzolangan webhook'lar",
+        "body": "Hodisalar HMAC-SHA256 bilan imzolanadi va yetkazilguncha qayta yuboriladi."
+      },
+      {
+        "title": "Rozilik va o'chirish",
+        "body": "Biometrik rozilik qayd etiladi, foydalanuvchi yuz profilini istalgan vaqtda o'chira oladi."
+      }
+    ],
+    "devEyebrow": "Dasturchilar uchun",
+    "devTitle": "Dasturchilar uchun yaratilgan",
+    "devBody": "Hujjatlashtirilgan REST API, OpenAPI 3 spetsifikatsiyasi va tiplangan SDK. Portal qila oladigan hamma narsani backend'ingiz ham qila oladi.",
+    "devPoints": [
+      "OpenAPI 3 spetsifikatsiyali REST API",
+      "React yordamchilari bilan TypeScript SDK",
+      "Yetkazish jurnali bilan HMAC-imzolangan webhook'lar",
+      "Rotatsiya qilinadigan loyiha API kalitlari"
+    ],
+    "devCta": "Dasturchi hujjatlari",
+    "plansEyebrow": "Tariflar",
+    "plansTitle": "UMD ID'dan foydalanishning ikki yo'li",
+    "plansSubtitle": "Tayyor portaldan boshlang yoki API asosida quring. Katta hajmlar va on-premise o'rnatishni alohida kelishamiz.",
+    "portalName": "Portal",
+    "portalDesc": "Foydalanuvchilar va jamoangiz uchun tayyor kirish va hisob portali, biz tomonimizdan joylashtiriladi.",
+    "portalPoints": [
+      "Tayyor kirish, tiklash va hisob sahifalari",
+      "Jamoa rollari, audit jurnali va sessiyalar nazorati",
+      "Kodsiz autentifikatsiya siyosatlari"
+    ],
+    "portalCta": "Boshlash",
+    "apiName": "API",
+    "apiDesc": "Passkey va yuzni tekshirishni o'z mahsulotingiz va interfeysingizga joylang.",
+    "apiPoints": [
+      "REST API va TypeScript SDK",
+      "Har bir loyiha bo'yicha foydalanish statistikasi",
+      "Har bir autentifikatsiya hodisasi uchun webhook"
+    ],
+    "apiCta": "Hujjatlarni o'qish",
+    "ctaTitle": "Parollardan voz kechishga tayyormisiz?",
+    "ctaBody": "Hisob yarating, loyiha sozlang va bir necha daqiqada ikkala kirish usulini sinab ko'ring.",
+    "liveness": {
+      "eyebrow": "Tirik yuz tekshiruvi",
+      "title": "Surat yassi. Bosh esa yo'q.",
+      "body": "Kirish paytida odam boshini tasodifiy tartibda buradi va egadi. UMD ID yuzdagi beshta nuqtani kuzatadi va burun ko'z hamda og'izga nisbatan qanday siljishini o'lchaydi. Bosma surat yoki ekranda beshala nuqta bir tekislikda qoladi, shuning uchun uni qanday ushlab yoki egib tursangiz ham tekshiruvdan o'tmaydi.",
+      "real": "Haqiqiy bosh",
+      "photo": "Surat yoki ekran",
+      "predicted": "yassi yuzda burun turadigan joy",
+      "actual": "o'lchangan burun joyi",
+      "points": [
+        {
+          "title": "Tasodifiy pozalar tartibi",
+          "body": "Server tanlaydi, bir martalik, 60 soniya amal qiladi. Yozib olingan video keyingi so'rovga mos kelmaydi."
+        },
+        {
+          "title": "Parallaks va 3D shakl",
+          "body": "Kadrlar 3D shaklga birlashtiriladi. Burun chuqurligi inson me'yorida bo'lishi kerak."
+        },
+        {
+          "title": "Tekstura modeli",
+          "body": "Alohida soxtalikka qarshi model har bir kadrda bosma va ekran izlarini qidiradi."
+        }
+      ],
+      "limits": "Faqat kameraga asoslangan hech bir tekshiruv mukammal emas: 3D niqob baribir o'tishi mumkin. Eshiklar va to'lovlar uchun yuz orqali kirishni passkey yoki infraqizil kamera bilan birga ishlating."
+    }
+  },
+  "footer": {
+    "tagline": "Veb va mobil mahsulotlar uchun passkey va yuz orqali autentifikatsiya.",
+    "product": "Mahsulot",
+    "developers": "Dasturchilar",
+    "company": "Kompaniya",
+    "features": "Imkoniyatlar",
+    "security": "Xavfsizlik",
+    "pricing": "Tariflar",
+    "signIn": "Kirish",
+    "docs": "API ma'lumotnomasi",
+    "openapi": "OpenAPI spetsifikatsiyasi",
+    "sdk": "SDK",
+    "status": "Tizim holati",
+    "privacy": "Maxfiylik",
+    "terms": "Shartlar",
+    "rights": "Barcha huquqlar himoyalangan.",
+    "location": "Toshkent, O'zbekiston"
+  },
+  "common": {
+    "loading": "Yuklanmoqda…",
+    "error": "Xatolik yuz berdi. Qayta urinib ko'ring.",
+    "refresh": "Yangilash",
+    "copied": "Nusxa olindi",
+    "copyAll": "Hammasini nusxalash",
+    "save": "Saqlash",
+    "cancel": "Bekor qilish"
+  },
+  "activity": {
+    "title": "Faollik",
+    "subtitle": "Hisobingizga kirishlar va xavfsizlik hodisalari.",
+    "logins": "Kirishlar",
+    "events": "Xavfsizlik hodisalari",
+    "noLogins": "Hali kirishlar yo'q.",
+    "noEvents": "Hali xavfsizlik hodisalari yo'q.",
+    "success": "Muvaffaqiyatli",
+    "failed": "Xato",
+    "risk": "Xavf",
+    "escalated": "Qo'shimcha tekshiruv kerak",
+    "method": {
+      "PASSWORD": "Parol",
+      "PASSKEY": "Passkey",
+      "FACE": "Yuz",
+      "FACE_ID": "Yuz",
+      "BACKUP_CODE": "Tiklash kodi",
+      "REFRESH": "Seansni yangilash",
+      "OTP": "Bir martalik kod"
+    },
+    "level": {
+      "LOW": "Past",
+      "MEDIUM": "O'rta",
+      "HIGH": "Yuqori",
+      "CRITICAL": "Jiddiy",
+      "INFO": "Ma'lumot",
+      "WARNING": "Ogohlantirish"
+    },
+    "event": {}
+  },
+  "devices": {
+    "title": "Qurilmalar",
+    "subtitle": "Hisobingizga qayerdan kirilgan. Tanimagan seanslarni yakunlang.",
+    "logoutAll": "Hamma joydan chiqish",
+    "logoutAllConfirm": "Barcha seanslar, shu jumladan joriysi ham yakunlansinmi?",
+    "sessions": "Faol seanslar",
+    "noSessions": "Faol seanslar yo'q.",
+    "devices": "Ma'lum qurilmalar",
+    "noDevices": "Hali qurilmalar yo'q.",
+    "webClient": "Veb-brauzer",
+    "browser": "Brauzer",
+    "lastActive": "faol",
+    "lastSeen": "Oxirgi kirish",
+    "signOut": "Yakunlash",
+    "sessionRevoked": "Seans yakunlandi.",
+    "trustAction": "Ishonish",
+    "trustedOk": "Qurilma ishonchli deb belgilandi.",
+    "untrust": "Ishonchni olib tashlash",
+    "untrusted": "Qurilma endi ishonchli emas. Undan kirishlar qattiqroq tekshiriladi.",
+    "revoke": "O'chirish",
+    "revoked": "Qurilma o'chirildi.",
+    "trust": {
+      "TRUSTED": "Ishonchli",
+      "RECOGNIZED": "Tanish",
+      "UNTRUSTED": "Ishonchsiz",
+      "REVOKED": "O'chirilgan"
+    }
+  },
+  "privacy": {
+    "title": "Maxfiylik",
+    "subtitle": "Roziliklaringiz, biometrik ma'lumotlar va hisobni o'chirish.",
+    "consents": "Roziliklar",
+    "consentsHint": "Siz bergan roziliklar. Biometrik rozilikni bekor qilish yuz orqali kirishni o'chiradi.",
+    "noConsents": "Roziliklar yo'q.",
+    "policy": "Siyosat",
+    "granted": "berilgan",
+    "revoke": "Bekor qilish",
+    "revokeConfirm": "Rozilik bekor qilinsinmi? Unga bog'liq funksiyalar ishlamay qoladi.",
+    "revoked": "Rozilik bekor qilindi.",
+    "consentType": {
+      "BIOMETRIC_FACE": "Yuz biometriyasi",
+      "TERMS": "Foydalanish shartlari",
+      "PRIVACY": "Maxfiylik siyosati",
+      "MARKETING": "Mahsulot yangiliklari"
+    },
+    "dangerZone": "Ma'lumotlarni o'chirish",
+    "eraseFace": "Yuz ma'lumotlarini o'chirish",
+    "eraseFaceHint": "Shifrlangan yuz shablonlarini o'chiradi. Keyinroq qayta ro'yxatdan o'tishingiz mumkin.",
+    "eraseFaceAction": "Yuz ma'lumotlarini o'chirish",
+    "eraseFaceConfirm": "Barcha yuz shablonlari o'chirilsinmi? Qayta ro'yxatdan o'tmaguningizcha yuz orqali kira olmaysiz.",
+    "faceErased": "Yuz ma'lumotlari o'chirildi.",
+    "deleteAccount": "Hisobni o'chirish",
+    "deleteAccountHint": "Barcha qurilmalardan chiqadi va profil, passkey hamda yuz ma'lumotlarini butunlay o'chiradi.",
+    "deleteAccountAction": "Hisobni o'chirish",
+    "deleteAccountConfirm": "UMD ID hisobi butunlay o'chirilsinmi? Buni ortga qaytarib bo'lmaydi."
+  },
+  "securityPage": {
+    "title": "Xavfsizlik",
+    "subtitle": "Kirish usullari, tiklash va hisob xavfi.",
+    "riskTitle": "Hisob xavfi",
+    "riskHint": "Qurilmalaringiz, tarmoq, so'nggi xatolar va loyiha siyosatiga asoslangan.",
+    "score": "Himoya bahosi",
+    "trustedDevices": "Ishonchli qurilmalar",
+    "failed24h": "Muvaffaqiyatsiz kirishlar, 24 soat",
+    "alerts": "Xavfli hodisalar",
+    "noFactors": "Hozir xavf belgilari yo'q.",
+    "factor": {},
+    "passkeys": "Passkey kalitlari",
+    "passkeysHint": "Face ID, Touch ID, Windows Hello yoki xavfsizlik kaliti",
+    "addPasskey": "Passkey qo'shish",
+    "noPasskeys": "Hali passkey yo'q.",
+    "added": "Qo'shilgan",
+    "revokePasskey": "Passkeyni o'chirish",
+    "revokePasskeyConfirm": "Bu passkey o'chirilsinmi? U bilan kira olmaysiz.",
+    "passkeyRevoked": "Passkey o'chirildi.",
+    "passkeyUnsupported": "Bu brauzer passkeyni qo'llab-quvvatlamaydi.",
+    "passkeyReplaced": "Yangi passkey qo'shildi. Boshqa seanslar yakunlandi.",
+    "recovery": "Tiklash",
+    "recoveryHint": "Qurilmalarni yo'qotsangiz kirish uchun bir martalik kodlar",
+    "replacePasskey": "Passkeyni almashtirish",
+    "generateCodes": "Tiklash kodlarini yaratish",
+    "rotateCodes": "Yangi kodlar yaratish",
+    "rotateConfirm": "Yangi kodlar barcha ishlatilmagan eski kodlar o'rnini egallaydi. Davom etilsinmi?",
+    "codesGenerated": "Tiklash kodlari yaratildi. Ularni hozir saqlang: ular faqat bir marta ko'rsatiladi.",
+    "unusedCodes": "Ishlatilmagan kodlar",
+    "passwordFallback": "Parol bilan kirish",
+    "on": "Ruxsat etilgan",
+    "off": "Siyosat bo'yicha o'chirilgan",
+    "recoveryPage": "Kirish yo'qoldimi?",
+    "openRecovery": "Tiklash sahifasi",
+    "saveCodes": "Bu kodlarni xavfsiz joyda saqlang. Har biri bir marta ishlaydi va qayta ko'rsatilmaydi."
+  },
+  "profile": {
+    "title": "Profil",
+    "subtitle": "Ismingiz, aloqa ma'lumotlari va til."
   }
 }

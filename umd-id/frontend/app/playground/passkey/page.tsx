@@ -244,16 +244,16 @@ export default function PasskeyPlaygroundPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between pb-8 border-b border-slate-800 gap-4">
         <div>
           <div className="flex items-center gap-2 mb-2">
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-neutral-800/60 text-blue-400 border border-line-strong">
               PHASE 2 • STANDALONE MODULE
             </span>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
               WebAuthn L3 / FIDO2
             </span>
           </div>
-          <h1 className="text-3xl font-extrabold text-slate-100 flex items-center gap-3">
-            <KeyRound className="w-8 h-8 text-blue-400" />
-            Developer Passkey Playground
+          <h1 className="text-3xl font-bold text-slate-100 flex items-center gap-3">
+            <KeyRound className="w-8 h-8 text-fg-subtle" />
+            Passkey playground
           </h1>
           <p className="text-slate-400 text-sm mt-1">
             Test, inspect, and debug browser-based WebAuthn credentials against UMD ID's FIDO2 compliance engine.
@@ -263,7 +263,7 @@ export default function PasskeyPlaygroundPage() {
         <div className="flex items-center gap-3">
           <Link
             href="/dashboard"
-            className="px-4 py-2 rounded-xl text-sm font-medium glass-panel text-slate-300 hover:text-white border border-slate-700 hover:border-slate-600 transition"
+            className="px-4 py-2 rounded-xl text-sm font-medium surface text-slate-300 hover:text-white border border-slate-700 hover:border-slate-600 transition"
           >
             Back to Dashboard
           </Link>
@@ -271,7 +271,7 @@ export default function PasskeyPlaygroundPage() {
             href="https://www.w3.org/TR/webauthn-3/"
             target="_blank"
             rel="noopener noreferrer"
-            className="px-4 py-2 rounded-xl text-sm font-medium bg-blue-600/20 text-blue-300 border border-blue-500/30 hover:bg-blue-600/30 transition flex items-center gap-1.5"
+            className="px-4 py-2 rounded-xl text-sm font-medium bg-neutral-800/60 text-blue-300 border border-line-strong hover:bg-blue-600/30 transition flex items-center gap-1.5"
           >
             <span>W3C Spec</span>
             <ExternalLink className="w-3.5 h-3.5" />
@@ -326,10 +326,10 @@ export default function PasskeyPlaygroundPage() {
         {/* TAB 1: DIAGNOSTICS */}
         {activeTab === "diagnostics" && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="glass-panel p-6 rounded-2xl border border-slate-800">
+            <div className="surface p-6 rounded-2xl border border-slate-800">
               <h2 className="text-lg font-bold text-slate-100 flex items-center gap-2 mb-4">
-                <Shield className="w-5 h-5 text-blue-400" />
-                Browser WebAuthn Capabilities
+                <Shield className="w-5 h-5 text-fg-subtle" />
+                Browser WebAuthn support
               </h2>
 
               <div className="space-y-4">
@@ -390,11 +390,11 @@ export default function PasskeyPlaygroundPage() {
               </div>
             </div>
 
-            <div className="glass-panel p-6 rounded-2xl border border-slate-800 flex flex-col justify-between">
+            <div className="surface p-6 rounded-2xl border border-slate-800 flex flex-col justify-between">
               <div>
                 <h2 className="text-lg font-bold text-slate-100 flex items-center gap-2 mb-4">
-                  <Layers className="w-5 h-5 text-indigo-400" />
-                  Quick Action: Test Your Authenticator
+                  <Layers className="w-5 h-5 text-fg-subtle" />
+                  Test your authenticator
                 </h2>
                 <p className="text-sm text-slate-300 leading-relaxed mb-6">
                   You can immediately execute a real WebAuthn ceremony on this machine. Your browser will prompt you for your platform biometric (Windows Hello, Touch ID, PIN) or hardware security key (YubiKey).
@@ -415,7 +415,7 @@ export default function PasskeyPlaygroundPage() {
                 onClick={() => {
                   setActiveTab("register");
                 }}
-                className="w-full py-3 px-4 rounded-xl font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-lg shadow-blue-600/20 transition flex items-center justify-center gap-2"
+                className="w-full py-3 px-4 rounded-xl font-semibold bg-neutral-50 hover:bg-neutral-200 text-neutral-950 shadow-lg transition flex items-center justify-center gap-2"
               >
                 <span>Launch Interactive Registration</span>
                 <ChevronRight className="w-4 h-4" />
@@ -428,10 +428,10 @@ export default function PasskeyPlaygroundPage() {
         {activeTab === "register" && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Left: Configuration Form */}
-            <div className="lg:col-span-1 glass-panel p-6 rounded-2xl border border-slate-800 space-y-5">
+            <div className="lg:col-span-1 surface p-6 rounded-2xl border border-slate-800 space-y-5">
               <h2 className="text-lg font-bold text-slate-100 flex items-center gap-2">
-                <Code className="w-5 h-5 text-blue-400" />
-                Parameters & Policies
+                <Code className="w-5 h-5 text-fg-subtle" />
+                Parameters and policies
               </h2>
 
               <div>
@@ -525,7 +525,7 @@ export default function PasskeyPlaygroundPage() {
               <button
                 onClick={handleTestRegistration}
                 disabled={loading}
-                className="w-full py-3 px-4 rounded-xl font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-lg shadow-blue-600/20 transition disabled:opacity-50 flex items-center justify-center gap-2"
+                className="w-full py-3 px-4 rounded-xl font-semibold bg-neutral-50 hover:bg-neutral-200 text-neutral-950 shadow-lg transition disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {loading ? (
                   <>
@@ -542,7 +542,7 @@ export default function PasskeyPlaygroundPage() {
             </div>
 
             {/* Right: Real-time logs and output */}
-            <div className="lg:col-span-2 glass-panel p-6 rounded-2xl border border-slate-800 flex flex-col justify-between">
+            <div className="lg:col-span-2 surface p-6 rounded-2xl border border-slate-800 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between pb-4 border-b border-slate-800 mb-4">
                   <h3 className="font-bold text-slate-100 flex items-center gap-2">
@@ -623,7 +623,7 @@ export default function PasskeyPlaygroundPage() {
                 <div className="pt-4 border-t border-slate-800 mt-6 flex justify-end">
                   <button
                     onClick={() => setActiveTab("inspector")}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600/20 text-blue-400 border border-blue-500/30 hover:bg-blue-600/30 transition flex items-center gap-1.5"
+                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-neutral-800/60 text-blue-400 border border-line-strong hover:bg-blue-600/30 transition flex items-center gap-1.5"
                   >
                     <span>Inspect Raw CBOR & Client Data</span>
                     <ChevronRight className="w-3.5 h-3.5" />
@@ -638,8 +638,8 @@ export default function PasskeyPlaygroundPage() {
         {activeTab === "inspector" && (
           <div className="space-y-6">
             {!result && (
-              <div className="glass-panel p-8 rounded-2xl border border-slate-800 text-center text-slate-400">
-                <AlertTriangle className="w-8 h-8 text-amber-400 mx-auto mb-2" />
+              <div className="surface p-8 rounded-2xl border border-slate-800 text-center text-slate-400">
+                <AlertTriangle className="w-8 h-8 text-fg-subtle mx-auto mb-2" />
                 <p className="text-sm">No credential inspected yet. Run an interactive registration ceremony in the &ldquo;Interactive Registration Flow&rdquo; tab first.</p>
               </div>
             )}
@@ -647,9 +647,9 @@ export default function PasskeyPlaygroundPage() {
             {result && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Client Data JSON */}
-                <div className="glass-panel p-6 rounded-2xl border border-slate-800">
+                <div className="surface p-6 rounded-2xl border border-slate-800">
                   <h3 className="font-bold text-slate-100 flex items-center gap-2 mb-3">
-                    <Code className="w-4 h-4 text-blue-400" />
+                    <Code className="w-4 h-4 text-fg-subtle" />
                     Decoded clientDataJSON
                   </h3>
                   <p className="text-xs text-slate-400 mb-3">
@@ -661,9 +661,9 @@ export default function PasskeyPlaygroundPage() {
                 </div>
 
                 {/* Authenticator Data Flags & Credential Spec */}
-                <div className="glass-panel p-6 rounded-2xl border border-slate-800">
+                <div className="surface p-6 rounded-2xl border border-slate-800">
                   <h3 className="font-bold text-slate-100 flex items-center gap-2 mb-3">
-                    <Fingerprint className="w-4 h-4 text-indigo-400" />
+                    <Fingerprint className="w-4 h-4 text-fg-subtle" />
                     Authenticator Data Flags & Metadata
                   </h3>
                   <div className="space-y-3 font-mono text-xs">

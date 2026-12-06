@@ -2,7 +2,9 @@ import * as React from "react";
 import { UmdClient } from "./client";
 import {
   AuthSessionResult,
+  FaceFrame,
   FaceLoginInput,
+  FacePose,
   PasswordLoginInput,
   PasskeyDto,
   RegisterUserInput,
@@ -189,7 +191,11 @@ export function PasskeySignInButton({
 
 export interface FaceAuthTriggerProps {
   email: string;
-  captureVector: () => Promise<{ templateVector: number[]; livenessToken?: string; livenessProofJson?: string }>;
+  /**
+   * Show the poses to the person in order and return the captured frames
+   * (1-3 unmirrored JPEGs per step, `step` = index into `poseSteps`).
+   */
+  capture: (poseSteps: FacePose[]) => Promise<FaceFrame[]>;
   label?: string;
   className?: string;
   onSuccess?: (session: AuthSessionResult) => void;
@@ -198,20 +204,30 @@ export interface FaceAuthTriggerProps {
 
 export function FaceAuthTrigger({
   email,
-  captureVector,
-  label = "Verify with Face ID",
+  capture,
+  label = "Sign in with face",
   className,
   onSuccess,
   onError,
 }: FaceAuthTriggerProps) {
-  const { loginWithFace } = useUmdAuth();
+  const { client, refreshUser } = useUmdAuth();
   const [busy, setBusy] = React.useState(false);
 
   const handleClick = async () => {
     setBusy(true);
     try {
-      const biometric = await captureVector();
-      const session = await loginWithFace({ email, ...biometric });
+      const start = await client.startFaceLogin(email);
+      if (!start.poseChallengeId || !start.poseSteps) {
+        throw new Error("The 3D face engine is not enabled for this project");
+      }
+      const frames = await capture(start.poseSteps);
+      const session = await client.completeFaceLogin({
+        email,
+        challenge: start.challenge,
+        poseChallengeId: start.poseChallengeId,
+        frames,
+      });
+      await refreshUser().catch(() => undefined);
       onSuccess?.(session);
     } catch (err: any) {
       onError?.(err);
@@ -223,6 +239,6 @@ export function FaceAuthTrigger({
   return React.createElement(
     "button",
     { type: "button", disabled: busy, onClick: handleClick, className },
-    busy ? "Verifying Face..." : label
+    busy ? "Checking…" : label
   );
 }

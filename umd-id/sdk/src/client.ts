@@ -1,5 +1,8 @@
 import {
   AuthSessionResult,
+  FaceChallenge,
+  FaceEnrollmentCompleteInput,
+  FaceLoginCompleteInput,
   FaceEnrollmentInput,
   FaceLoginInput,
   PasskeyDto,
@@ -11,15 +14,21 @@ import {
 } from "./types";
 import { createBrowserPasskeyCredential, getBrowserPasskeyAssertion } from "./webauthn";
 
+/**
+ * Error returned by the API. `code` is stable (for example FACE_RETRY, FACE_LIVENESS_FAILED,
+ * FACE_REENROLL_REQUIRED); `details` carries extra fields such as the face `reason` and `step`.
+ */
 export class UmdApiError extends Error {
   readonly status: number;
   readonly code?: string;
+  readonly details?: Record<string, unknown>;
 
-  constructor(message: string, status: number, code?: string) {
+  constructor(message: string, status: number, code?: string, details?: Record<string, unknown>) {
     super(message);
     this.name = "UmdApiError";
     this.status = status;
     this.code = code;
+    this.details = details;
   }
 }
 
@@ -74,7 +83,8 @@ export class UmdClient {
       throw new UmdApiError(
         body?.message || body?.error || `UMD ID API request failed (${res.status})`,
         res.status,
-        body?.error
+        typeof body?.error === "string" ? body.error : undefined,
+        body?.details ?? body?.validationErrors ?? undefined
       );
     }
     return (body?.data !== undefined ? body.data : body) as T;
@@ -171,7 +181,59 @@ export class UmdClient {
     return this.request<PasskeyDto[]>("/passkeys");
   }
 
-  // --- UMD Face Biometrics (<10 line face & liveness wrappers) ---
+  // --- Face verification with 3D liveness ---
+  //
+  // 1. start: the server returns a random order of head poses.
+  // 2. capture: show each pose to the person and grab 1-3 unmirrored JPEG frames per step.
+  // 3. complete: send the frames. The server checks depth, texture and identity.
+
+  async startFaceEnrollment(options: { policyVersion?: string; consentGranted?: boolean } = {}): Promise<FaceChallenge> {
+    return this.request<FaceChallenge>("/face/enrollment/start", {
+      method: "POST",
+      body: JSON.stringify({
+        policyVersion: options.policyVersion ?? "v1.0",
+        consentGranted: options.consentGranted ?? true,
+      }),
+    });
+  }
+
+  async completeFaceEnrollment(input: FaceEnrollmentCompleteInput): Promise<string> {
+    return this.request<string>("/face/enrollment/complete", {
+      method: "POST",
+      body: JSON.stringify({
+        challenge: input.challenge,
+        poseChallengeId: input.poseChallengeId,
+        frames: input.frames,
+        policyVersion: input.policyVersion ?? "v1.0",
+      }),
+    });
+  }
+
+  async startFaceLogin(email: string): Promise<FaceChallenge> {
+    return this.request<FaceChallenge>("/face/verification/start", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    });
+  }
+
+  async completeFaceLogin(input: FaceLoginCompleteInput): Promise<AuthSessionResult> {
+    const session = await this.request<AuthSessionResult>("/face/verification/complete", {
+      method: "POST",
+      body: JSON.stringify({
+        challenge: input.challenge,
+        email: input.email,
+        poseChallengeId: input.poseChallengeId,
+        frames: input.frames,
+        deviceFingerprint: input.deviceFingerprint ?? this.deviceFingerprint,
+      }),
+    });
+    if (session?.accessToken) {
+      this.accessToken = session.accessToken;
+    }
+    return session;
+  }
+
+  /** @deprecated Rejected when the 3D liveness engine is enabled; use startFaceEnrollment + completeFaceEnrollment. */
   async enrollFace(input: FaceEnrollmentInput): Promise<string> {
     let challenge = input.challenge;
     if (!challenge) {
@@ -197,6 +259,7 @@ export class UmdClient {
     });
   }
 
+  /** @deprecated Rejected when the 3D liveness engine is enabled; use startFaceLogin + completeFaceLogin. */
   async loginWithFace(input: FaceLoginInput): Promise<AuthSessionResult> {
     let challenge = input.challenge;
     if (!challenge) {

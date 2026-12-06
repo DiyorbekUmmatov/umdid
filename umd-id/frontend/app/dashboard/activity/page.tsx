@@ -1,10 +1,26 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { History, Shield, CheckCircle2, XCircle, AlertCircle } from "lucide-react";
+import { CheckCircle2, XCircle } from "lucide-react";
 import { api } from "@/lib/api";
+import { useTranslation } from "@/lib/i18n";
+import { PageHeader, Segmented } from "@/components/PageHeader";
+import { formatDateTime, label } from "@/lib/format";
+
+const RISK_BADGE: Record<string, string> = {
+  CRITICAL: "badge-danger",
+  HIGH: "badge-warning",
+  MEDIUM: "badge-warning",
+};
+
+const SEVERITY_BADGE: Record<string, string> = {
+  CRITICAL: "badge-danger",
+  HIGH: "badge-warning",
+  WARNING: "badge-warning",
+};
 
 export default function ActivityPage() {
+  const { t, locale } = useTranslation();
   const [history, setHistory] = useState<any[]>([]);
   const [events, setEvents] = useState<any[]>([]);
   const [tab, setTab] = useState<"logins" | "events">("logins");
@@ -21,139 +37,84 @@ export default function ActivityPage() {
     });
   }, []);
 
+  const rows = tab === "logins" ? history : events;
+
   return (
-    <div className="space-y-6 max-w-4xl">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-white">Security & Audit History</h1>
-          <p className="text-xs text-slate-400 mt-1">Full immutable audit logs of logins, challenge verifications, and security events.</p>
-        </div>
+    <div className="max-w-4xl">
+      <PageHeader
+        title={t("activity.title")}
+        subtitle={t("activity.subtitle")}
+        actions={
+          <Segmented
+            value={tab}
+            onChange={setTab}
+            options={[
+              { value: "logins", label: t("activity.logins") },
+              { value: "events", label: t("activity.events") },
+            ]}
+          />
+        }
+      />
 
-        {/* Tab switch */}
-        <div className="flex bg-navy-900 border border-slate-700/80 rounded-xl p-1 text-xs">
-          <button
-            onClick={() => setTab("logins")}
-            className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${
-              tab === "logins" ? "bg-blue-600 text-white" : "text-slate-400 hover:text-white"
-            }`}
-          >
-            Login Attempts
-          </button>
-          <button
-            onClick={() => setTab("events")}
-            className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${
-              tab === "events" ? "bg-blue-600 text-white" : "text-slate-400 hover:text-white"
-            }`}
-          >
-            Security Events
-          </button>
-        </div>
-      </div>
-
-      <div className="glass-panel p-6 rounded-2xl border border-slate-700/80">
-        {tab === "logins" ? (
-          <div>
-            <h3 className="text-sm font-bold text-white mb-4">Authentication Logs</h3>
-            {history.length === 0 ? (
-              <p className="text-xs text-slate-500 py-4">No login logs recorded.</p>
-            ) : (
-              <div className="divide-y divide-slate-800 text-xs">
-                {history.map((h) => (
-                  <div key={h.id} className="py-3.5 flex items-start justify-between gap-4">
-                    <div className="flex items-start gap-3">
-                      {h.success ? (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                      ) : (
-                        <XCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-                      )}
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-semibold text-white">{h.authMethod}</span>
-                          <span
-                            className={`px-1.5 py-0.5 rounded text-[10px] font-mono ${
-                              h.success ? "bg-emerald-500/15 text-emerald-400" : "bg-rose-500/15 text-rose-400"
-                            }`}
-                          >
-                            {h.success ? "SUCCESS" : "FAILED"}
-                          </span>
-                          <span
-                            className={`px-1.5 py-0.5 rounded text-[10px] font-mono ${
-                              h.riskLevel === "CRITICAL"
-                                ? "bg-rose-500/20 text-rose-300"
-                                : h.riskLevel === "HIGH"
-                                ? "bg-amber-500/20 text-amber-300"
-                                : h.riskLevel === "MEDIUM"
-                                ? "bg-yellow-500/15 text-yellow-300"
-                                : "bg-slate-800 text-slate-300"
-                            }`}
-                          >
-                            RISK {h.riskScore ?? 0} ({h.riskLevel || "LOW"})
-                          </span>
-                          {h.escalated && (
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-purple-500/20 text-purple-300">
-                              MFA ESCALATED
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-[11px] text-slate-400 font-mono">
-                          IP: {h.ipAddress || "127.0.0.1"} • {h.location || "Network Verified"} • {h.failureReason || "Authenticated cleanly"}
-                        </p>
-                        {h.riskFactors && (
-                          <p className="text-[11px] text-slate-500 font-mono break-all">
-                            Signals: {h.riskFactors}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                    <span className="text-[11px] text-slate-400 font-mono shrink-0">
-                      {new Date(h.createdAt).toLocaleString()}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        ) : (
-          <div>
-            <h3 className="text-sm font-bold text-white mb-4">Security Lifecycle Audit</h3>
-            {events.length === 0 ? (
-              <p className="text-xs text-slate-500 py-4">No security events recorded.</p>
-            ) : (
-              <div className="divide-y divide-slate-800 text-xs">
-                {events.map((e) => (
-                  <div key={e.id} className="py-3.5 flex items-start justify-between gap-4">
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold text-white">{e.eventType}</span>
-                        <span
-                          className={`px-1.5 py-0.5 rounded text-[10px] font-mono ${
-                            e.severity === "CRITICAL"
-                              ? "bg-rose-500/20 text-rose-300"
-                              : e.severity === "HIGH"
-                              ? "bg-amber-500/20 text-amber-300"
-                              : e.severity === "WARNING"
-                              ? "bg-yellow-500/15 text-yellow-300"
-                              : "bg-blue-500/15 text-blue-400"
-                          }`}
-                        >
-                          {e.severity}
+      <div className="surface rounded-2xl">
+        {loading ? (
+          <p className="p-6 text-sm text-fg-subtle">{t("common.loading")}</p>
+        ) : rows.length === 0 ? (
+          <p className="p-6 text-sm text-fg-subtle">{tab === "logins" ? t("activity.noLogins") : t("activity.noEvents")}</p>
+        ) : tab === "logins" ? (
+          <ul className="divide-y divide-line">
+            {history.map((h) => (
+              <li key={h.id} className="flex items-start justify-between gap-4 px-6 py-4">
+                <div className="flex min-w-0 items-start gap-3">
+                  {h.success ? (
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                  ) : (
+                    <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+                  )}
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-semibold text-fg">{label(t, "activity.method", h.authMethod)}</span>
+                      <span className={`badge ${h.success ? "badge-success" : "badge-danger"}`}>
+                        {h.success ? t("activity.success") : t("activity.failed")}
+                      </span>
+                      {h.riskLevel && h.riskLevel !== "LOW" && (
+                        <span className={`badge ${RISK_BADGE[h.riskLevel] ?? "badge-neutral"}`}>
+                          {t("activity.risk")}: {label(t, "activity.level", h.riskLevel)}
+                          {typeof h.riskScore === "number" ? ` · ${h.riskScore}` : ""}
                         </span>
-                      </div>
-                      <p className="text-[11px] text-slate-400">{e.description}</p>
-                      {e.metadataJson && (
-                        <p className="text-[10px] text-slate-500 font-mono break-all">
-                          {e.metadataJson}
-                        </p>
                       )}
+                      {h.escalated && <span className="badge badge-neutral">{t("activity.escalated")}</span>}
                     </div>
-                    <span className="text-[11px] text-slate-400 font-mono shrink-0">
-                      {new Date(e.createdAt).toLocaleString()}
-                    </span>
+                    <p className="text-xs text-fg-subtle">
+                      {[h.ipAddress, h.location, h.failureReason].filter(Boolean).join(" · ")}
+                    </p>
+                    {h.riskFactors && <p className="break-all font-mono text-[11px] text-fg-subtle">{h.riskFactors}</p>}
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
+                </div>
+                <time className="shrink-0 text-xs tabular-nums text-fg-subtle">{formatDateTime(h.createdAt, locale)}</time>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <ul className="divide-y divide-line">
+            {events.map((e) => (
+              <li key={e.id} className="flex items-start justify-between gap-4 px-6 py-4">
+                <div className="min-w-0 space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-semibold text-fg">{label(t, "activity.event", e.eventType)}</span>
+                    {e.severity && e.severity !== "INFO" && (
+                      <span className={`badge ${SEVERITY_BADGE[e.severity] ?? "badge-neutral"}`}>
+                        {label(t, "activity.level", e.severity)}
+                      </span>
+                    )}
+                  </div>
+                  {e.description && <p className="text-xs text-fg-muted">{e.description}</p>}
+                  {e.metadataJson && <p className="break-all font-mono text-[11px] text-fg-subtle">{e.metadataJson}</p>}
+                </div>
+                <time className="shrink-0 text-xs tabular-nums text-fg-subtle">{formatDateTime(e.createdAt, locale)}</time>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </div>

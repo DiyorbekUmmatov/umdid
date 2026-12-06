@@ -111,15 +111,14 @@ export default function RecoverAccountPage() {
 
   return (
     <div className="flex-1 flex items-center justify-center px-4 py-12 sm:px-6 lg:px-8 relative">
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-80 h-80 bg-amber-600/10 rounded-full blur-[100px] pointer-events-none" />
 
       <div className="w-full max-w-lg space-y-6">
         <div className="text-center">
-          <div className="inline-flex w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500 to-rose-600 items-center justify-center text-white shadow-lg shadow-amber-600/30 mb-3">
+          <div className="inline-flex w-12 h-12 rounded-2xl bg-amber-500 items-center justify-center text-white shadow-lg mb-3">
             <KeyRound className="w-6 h-6" />
           </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-            UMD Account Recovery
+          <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+            Account recovery
           </h2>
           <p className="text-xs sm:text-sm text-slate-400 mt-1">
             Emergency cryptographic backup code verification &amp; Passkey device replacement
@@ -140,7 +139,7 @@ export default function RecoverAccountPage() {
         )}
 
         {!ceremony ? (
-          <form onSubmit={handleInitiate} className="glass-panel-glow p-6 sm:p-8 rounded-2xl space-y-5">
+          <form onSubmit={handleInitiate} className="surface p-6 sm:p-8 rounded-2xl space-y-5">
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">Account Email</label>
               <div className="relative">
@@ -188,14 +187,14 @@ export default function RecoverAccountPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 px-4 rounded-xl font-semibold bg-gradient-to-r from-amber-600 to-rose-600 hover:from-amber-500 hover:to-rose-500 text-white text-sm shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full py-3 px-4 rounded-xl font-semibold bg-amber-600 hover:bg-amber-500 text-white text-sm shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {loading && <RefreshCw className="w-4 h-4 animate-spin" />}
               <span>Verify Backup Code &amp; Revoke Sessions</span>
             </button>
           </form>
         ) : (
-          <div className="glass-panel-glow p-6 sm:p-8 rounded-2xl space-y-6">
+          <div className="surface p-6 sm:p-8 rounded-2xl space-y-6">
             <div className="p-3.5 rounded-xl bg-navy-900 border border-slate-700/80 space-y-1 text-xs">
               <div className="flex items-center justify-between">
                 <span className="text-slate-400 font-mono">POLICY MODE</span>
@@ -213,9 +212,9 @@ export default function RecoverAccountPage() {
 
             {/* Passkey Device Replacement */}
             {ceremony.passkeyRegistrationOptions && (
-              <div className="space-y-3 p-4 rounded-xl bg-blue-500/10 border border-blue-500/30">
+              <div className="space-y-3 p-4 rounded-xl bg-neutral-800/60 border border-line-strong">
                 <div className="flex items-center gap-2 text-sm font-bold text-white">
-                  <Fingerprint className="w-4 h-4 text-blue-400" />
+                  <Fingerprint className="w-4 h-4 text-fg-subtle" />
                   <span>Enroll Replacement Passkey</span>
                 </div>
                 <input
@@ -238,7 +237,7 @@ export default function RecoverAccountPage() {
                   type="button"
                   onClick={handleCompletePasskey}
                   disabled={loading}
-                  className="w-full py-2.5 px-4 rounded-xl font-semibold bg-blue-600 hover:bg-blue-500 text-white text-xs flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="w-full py-2.5 px-4 rounded-xl font-semibold bg-neutral-50 hover:bg-neutral-200 text-neutral-950 text-xs flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   <ShieldCheck className="w-4 h-4" />
                   <span>Enroll Passkey &amp; Complete Recovery</span>
