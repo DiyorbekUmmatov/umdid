@@ -26,6 +26,7 @@ random challenge order and the texture model, not by geometry.
 
 from __future__ import annotations
 
+import logging
 import math
 from dataclasses import dataclass, field
 from typing import Sequence
@@ -36,6 +37,8 @@ import numpy as np
 EYE_A, EYE_B, NOSE, MOUTH_A, MOUTH_B = range(5)
 _QUAD = (EYE_A, EYE_B, MOUTH_A, MOUTH_B)
 
+log = logging.getLogger("face_service.geometry")
+
 CENTER, LEFT, RIGHT, UP, DOWN = "CENTER", "LEFT", "RIGHT", "UP", "DOWN"
 POSES = (CENTER, LEFT, RIGHT, UP, DOWN)
 
@@ -44,11 +47,15 @@ POSES = (CENTER, LEFT, RIGHT, UP, DOWN)
 class GeometrySettings:
     # Pose changes measured against the person's own frontal frames.
     min_turn: float = 0.10       # nose shift along the eye line, in eye distances
-    min_tilt: float = 0.07       # nose shift towards eyes or mouth, in eye-to-mouth distances
+    # Webcam users nod only 3-6 degrees, so the vertical cue is kept small; the turns and
+    # the factorisation carry most of the 3D evidence.
+    min_tilt: float = 0.025      # nose shift towards eyes or mouth, in eye-to-mouth distances
     center_tolerance: float = 0.07
-    max_turn: float = 0.75       # beyond this the landmarks are unreliable
+    max_turn: float = 1.0        # beyond this a view is not used for the 3D shape
+    max_frame_turn: float = 1.6  # beyond this the frame is dropped as unusable
     # Flatness tests.
     min_parallax: float = 0.05   # nose off the predicted planar position, in eye distances
+    min_tilt_parallax: float = 0.02  # the same for a nod, which moves the nose much less
     min_nonplanarity: float = 0.05
     min_depth: float = 0.28      # nose depth in eye distances; adults are around 0.35-0.55
     max_depth: float = 0.95
@@ -111,8 +118,6 @@ def pose(points: np.ndarray) -> Pose:
 def pose_reached(target: str, current: Pose, baseline: Pose, s: GeometrySettings) -> bool:
     turn = current.turn - baseline.turn
     tilt = current.tilt - baseline.tilt
-    if abs(current.turn) > s.max_turn:
-        return False
     if target == CENTER:
         return abs(turn) <= s.center_tolerance and abs(tilt) <= s.center_tolerance
     # Frames come from the camera unmirrored: the person's left is the image's right.
@@ -227,10 +232,20 @@ def analyze_structure(
         hits = [p for p in views if pose_reached(name, pose(p), baseline, settings)]
         reached[key] = bool(hits)
         if not hits:
+            log.info("POSE_NOT_REACHED %s: turn=%s tilt=%s (baseline turn=%.3f tilt=%.3f)", key,
+                     [round(pose(p).turn - baseline.turn, 3) for p in views],
+                     [round(pose(p).tilt - baseline.tilt, 3) for p in views],
+                     baseline.turn, baseline.tilt)
             continue
-        # The most pronounced view of the step carries the most geometric information.
-        best = max(hits, key=lambda p: abs(pose(p).turn - baseline.turn)
-                   + abs(pose(p).tilt - baseline.tilt))
+        # The most pronounced view of the step carries the most geometric information, but
+        # past max_turn the far eye is hidden and its landmark is guessed: a strong turn
+        # still counts as following the prompt, and then the mildest such view is used.
+        usable = [p for p in hits if abs(pose(p).turn) <= settings.max_turn]
+        if usable:
+            best = max(usable, key=lambda p: abs(pose(p).turn - baseline.turn)
+                       + abs(pose(p).tilt - baseline.tilt))
+        else:
+            best = min(hits, key=lambda p: abs(pose(p).turn))
         chosen.append(best)
         if name in (LEFT, RIGHT):
             shift = parallax(reference, best)
@@ -243,12 +258,17 @@ def analyze_structure(
                                 * (1 if name == DOWN else -1))
 
     failures: list[str] = []
-    if not all(reached.values()):
+    # A nod is hard to make clearly in front of a laptop camera, so a missed UP/DOWN step
+    # does not fail the capture on its own: the turns must be followed, and a nod that
+    # was made still has to show depth.
+    vertical = {key for key in reached if key.split(":", 1)[1] in (UP, DOWN)}
+    if not all(hit for key, hit in reached.items() if key not in vertical):
         failures.append("POSE_NOT_REACHED")
     names = {name for name, _ in steps}
     if names & {LEFT, RIGHT} and turn_parallax < settings.min_parallax:
         failures.append("FLAT_ON_TURN")
-    if names & {UP, DOWN} and tilt_parallax < settings.min_parallax:
+    if (any(reached[key] for key in vertical) and tilt_parallax < settings.min_tilt_parallax
+            and not names & {LEFT, RIGHT}):
         failures.append("FLAT_ON_TILT")
 
     nonplanarity, depth = 0.0, None

@@ -162,6 +162,16 @@ export const api = {
       activeGesturePayload?: any;
     }) =>
       request<AuthResponse>("/face/verification/complete", { method: "POST", body: JSON.stringify(body) }),
+    /** Sign-in without an email: the account is found from the face. */
+    startIdentification: () =>
+      request<{ poseChallengeId: string; poseSteps: string[]; expiresIn: number }>(
+        "/face/identification/start", { method: "POST", body: "{}" }),
+    completeIdentification: (body: {
+      poseChallengeId: string;
+      frames: { step: number; image: string }[];
+      deviceFingerprint?: string;
+    }) =>
+      request<AuthResponse>("/face/identification/complete", { method: "POST", body: JSON.stringify(body) }),
     testPlaygroundVerification: (body: { templateVector: number[]; customThreshold?: number; confidencePolicy?: string; livenessPassed: boolean }) =>
       request<{
         verified: boolean;

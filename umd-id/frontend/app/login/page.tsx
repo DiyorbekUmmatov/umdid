@@ -23,6 +23,8 @@ export default function LoginPage() {
   const [poseChallengeId, setPoseChallengeId] = useState<string | null>(null);
   const [poseSteps, setPoseSteps] = useState<string[] | undefined>(undefined);
   const [faceAttempt, setFaceAttempt] = useState(0);
+  // "identify": no email entered, the account is found from the face (1:N).
+  const [faceMode, setFaceMode] = useState<"verify" | "identify">("verify");
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -74,16 +76,29 @@ export default function LoginPage() {
     }
   };
 
-  // 3. Face verification — start
+  // 3. Face sign-in — start. With an email: 1:1 check against that account.
+  // Without one: the face service searches all enrolled faces of the project.
   const handleOpenFaceLogin = async () => {
-    if (!identifier || !identifier.includes("@")) {
+    const email = identifier.trim();
+    if (email && !email.includes("@")) {
       setError(t("auth.emailFirst"));
       return;
     }
     setError(null);
     setLoading(true);
     try {
-      const resp = await api.face.startVerification(identifier);
+      if (!email) {
+        const resp = await api.face.startIdentification();
+        setFaceMode("identify");
+        setFaceChallenge(null);
+        setPoseChallengeId(resp.poseChallengeId);
+        setPoseSteps(resp.poseSteps);
+        setFaceAttempt((n) => n + 1);
+        setShowFaceModal(true);
+        return;
+      }
+      setFaceMode("verify");
+      const resp = await api.face.startVerification(email);
       setFaceChallenge(resp.challenge);
       if (Array.isArray(resp.requiredGestures) && resp.requiredGestures.length > 0) {
         setFaceGestures(resp.requiredGestures);
@@ -93,7 +108,7 @@ export default function LoginPage() {
       setFaceAttempt((n) => n + 1);
       setShowFaceModal(true);
     } catch (err: any) {
-      setError(err.message || "Face verification is not available for this account.");
+      setError(describeFaceError(err, t) || "Face verification is not available for this account.");
     } finally {
       setLoading(false);
     }
@@ -101,6 +116,26 @@ export default function LoginPage() {
 
   // 4. Face verification — complete
   const handleFaceCaptured = async (data: FaceCapture) => {
+    if (faceMode === "identify") {
+      if (data.kind !== "frames" || !poseChallengeId) return;
+      setLoading(true);
+      setError(null);
+      try {
+        await api.face.completeIdentification({
+          poseChallengeId,
+          frames: data.frames,
+          deviceFingerprint: getStableDeviceFingerprint(),
+        });
+        setShowFaceModal(false);
+        goToDashboard(t("auth.faceVerified"));
+      } catch (err: any) {
+        setError(describeFaceError(err, t, poseSteps));
+        setShowFaceModal(false);
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
     if (!faceChallenge || !identifier) return;
     setLoading(true);
     setError(null);
@@ -181,6 +216,7 @@ export default function LoginPage() {
               <ScanFace className="h-4 w-4" />
               {t("auth.loginWithFace")}
             </button>
+            <p className="text-center text-xs text-fg-subtle">{t("auth.faceNoEmailNote")}</p>
           </div>
 
           <div className="flex items-center gap-3 text-[11px] uppercase tracking-wider text-fg-subtle">
@@ -260,7 +296,13 @@ export default function LoginPage() {
               {t("auth.faceModalTitle")}
             </h3>
             <p className="mb-5 mt-1 text-center text-xs text-fg-muted">
-              {t("auth.faceModalHint")} <span className="font-mono text-fg">{identifier}</span>
+              {faceMode === "identify" ? (
+                t("auth.faceModalHintAny")
+              ) : (
+                <>
+                  {t("auth.faceModalHint")} <span className="font-mono text-fg">{identifier}</span>
+                </>
+              )}
             </p>
 
             <FaceCameraScanner

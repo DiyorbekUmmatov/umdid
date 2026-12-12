@@ -29,10 +29,11 @@ interface FaceCameraScannerProps {
   isLoading?: boolean;
 }
 
-// Each prompt is shown for STEP_MS. Two frames are taken once the head has had time to move.
+// Each prompt is shown for STEP_MS. Three frames are taken while the head moves; the
+// server keeps the ones where the pose is reached, so a slow reaction still counts.
 const SETTLE_MS = 900;
-const STEP_MS = 1600;
-const SHOTS_AT = [950, 1350];
+const STEP_MS = 2300;
+const SHOTS_AT = [1000, 1500, 2000];
 const MAX_SIDE = 960;
 const MAX_BYTES = 590_000;
 
@@ -269,7 +270,7 @@ export function FaceCameraScanner({
               />
             )}
 
-            <div className="absolute bottom-3 flex items-center gap-2 rounded-lg bg-black/70 px-3 py-1.5 text-sm font-semibold text-white">
+            <div className="absolute bottom-3 flex max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-lg bg-black/70 px-3 py-1.5 text-center text-sm font-semibold leading-snug text-white">
               {guided && phase === "capturing" && poseSteps && (
                 <span className="tabular-nums text-brand-400">
                   {stepIndex + 1}/{poseSteps.length}
@@ -320,10 +321,17 @@ export function describeFaceError(
     if (reason === "POSE_NOT_REACHED" && typeof step === "number" && steps?.[step]) {
       return `${t("face.retry.POSE_NOT_REACHED")} ${t(`face.pose.${steps[step]}`)}.`;
     }
-    return known(`face.retry.${reason}`) ?? t("face.retry.UNKNOWN");
+    const text = known(`face.retry.${reason}`) ?? t("face.retry.UNKNOWN");
+    if (typeof step === "number" && steps?.[step]) {
+      return `${text} ${t("face.retry.step")} ${step + 1}: ${t(`face.pose.${steps[step]}`)}.`;
+    }
+    return text;
   }
   if (code === "FACE_LIVENESS_FAILED") return t("face.retry.LIVENESS");
   if (code === "FACE_REENROLL_REQUIRED") return t("face.retry.REENROLL");
   if (code === "FACE_SERVICE_UNAVAILABLE") return t("face.retry.UNAVAILABLE");
+  if (code === "FACE_NOT_RECOGNIZED") return t("face.retry.NOT_RECOGNIZED");
+  if (code === "FACE_SIGNIN_DISABLED") return t("face.retry.SIGNIN_DISABLED");
+  if (code === "FACE_TOO_MANY_ATTEMPTS") return t("face.retry.TOO_MANY_ATTEMPTS");
   return err?.message || t("face.retry.UNKNOWN");
 }

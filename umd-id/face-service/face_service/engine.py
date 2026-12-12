@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import math
 import os
 import threading
@@ -22,6 +23,8 @@ from .model_files import (
     DEFAULT_MODELS_DIR, DETECTOR, LIVENESS_V1SE, LIVENESS_V2, RECOGNIZER, verified_path,
 )
 
+log = logging.getLogger("face_service.engine")
+
 EMBEDDING_DIM = 128
 EMBEDDING_MODEL = "sface-2021dec"
 MIN_FRAMES = 3
@@ -39,9 +42,10 @@ _LIVE_CLASS = 1
 class CaptureRejected(Exception):
     """The capture cannot be used. `reason` is a stable code for the kiosk UI."""
 
-    def __init__(self, reason: str) -> None:
+    def __init__(self, reason: str, step: int | None = None) -> None:
         super().__init__(reason)
         self.reason = reason
+        self.step = step  # index of the challenge step to repeat, when known
 
 
 @dataclass(frozen=True)
@@ -109,8 +113,13 @@ def check_pose(face: np.ndarray, settings: Settings, max_yaw: float | None = Non
     roll = abs(math.degrees(math.atan2(float(axis[1]), float(axis[0]))))
     # Nose offset along the eye line is ~0 for a frontal face.
     yaw = abs(float(np.dot(nose - (eye_a + eye_b) / 2, axis))) / distance**2
-    limit = settings.max_yaw_ratio if max_yaw is None else max_yaw
-    if roll > settings.max_roll_degrees or yaw > limit:
+    frontal = max_yaw is None
+    yaw_limit = settings.max_yaw_ratio if frontal else max_yaw
+    # Turning and tilting the head on request often adds some sideways tilt too.
+    roll_limit = settings.max_roll_degrees if frontal else settings.max_roll_degrees + 10
+    if roll > roll_limit or yaw > yaw_limit:
+        log.info("BAD_POSE frame: roll=%.1f deg (limit %.0f), yaw=%.2f (limit %.2f)",
+                 roll, roll_limit, yaw, yaw_limit)
         raise CaptureRejected("BAD_POSE")
 
 
@@ -181,9 +190,8 @@ class FaceEngine:
 
         with self._lock:
             analysed = [
-                (name, [self._analyze_frame(decode_jpeg(frame), frontal=name == CENTER)
-                        for frame in frames])
-                for name, frames in steps
+                (name, self._analyze_step(index, name, frames))
+                for index, (name, frames) in enumerate(steps)
             ]
 
         frontal = np.stack([f.embedding for name, fs in analysed if name == CENTER for f in fs])
@@ -214,6 +222,24 @@ class FaceEngine:
             structure=structure,
         )
 
+    def _analyze_step(self, index: int, name: str, frames: Sequence[bytes]) -> list[_Frame]:
+        """Analyse a step's frames. A frame caught mid-movement or over-turned is dropped;
+        the step fails only when none of its frames can be used."""
+        usable: list[_Frame] = []
+        first_error: CaptureRejected | None = None
+        for frame in frames:
+            try:
+                usable.append(self._analyze_frame(decode_jpeg(frame), frontal=name == CENTER))
+            except CaptureRejected as error:
+                if error.reason in ("INVALID_IMAGE", "MULTIPLE_FACES"):
+                    raise CaptureRejected(error.reason, index) from None
+                first_error = first_error or error
+        if not usable:
+            assert first_error is not None
+            log.info("step %d (%s) rejected: %s", index, name, first_error.reason)
+            raise CaptureRejected(first_error.reason, index)
+        return usable
+
     def _analyze_frame(self, image: np.ndarray, frontal: bool = True) -> _Frame:
         s = self.settings
         face = self._detect(image)
@@ -222,7 +248,7 @@ class FaceEngine:
             raise CaptureRejected("FACE_TOO_SMALL")
         if x + w / 2 < 0 or y + h / 2 < 0 or x + w / 2 > image.shape[1] or y + h / 2 > image.shape[0]:
             raise CaptureRejected("NO_FACE")
-        check_pose(face, s, None if frontal else self.geometry.max_turn)
+        check_pose(face, s, None if frontal else self.geometry.max_frame_turn)
 
         aligned = self._recognizer.alignCrop(image, face)
         gray = cv2.cvtColor(aligned, cv2.COLOR_BGR2GRAY)

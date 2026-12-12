@@ -10,6 +10,9 @@ package uz.umd.id.exception;
  *   <li>{@code FACE_LIVENESS_FAILED}: the capture looks like a photo, a screen or a mask.</li>
  *   <li>{@code FACE_REENROLL_REQUIRED}: the stored profile was made by an older engine.</li>
  *   <li>{@code FACE_SERVICE_UNAVAILABLE}: the face engine cannot be reached; retry later.</li>
+ *   <li>{@code FACE_NOT_RECOGNIZED}: a live face, but no enrolled account matches it clearly.</li>
+ *   <li>{@code FACE_SIGNIN_DISABLED}: the project does not allow signing in with the face alone.</li>
+ *   <li>{@code FACE_TOO_MANY_ATTEMPTS}: too many unrecognised attempts; wait before retrying.</li>
  * </ul>
  */
 public class FaceCaptureException extends ApiException {
@@ -18,6 +21,9 @@ public class FaceCaptureException extends ApiException {
     public static final String LIVENESS_FAILED = "FACE_LIVENESS_FAILED";
     public static final String REENROLL_REQUIRED = "FACE_REENROLL_REQUIRED";
     public static final String UNAVAILABLE = "FACE_SERVICE_UNAVAILABLE";
+    public static final String NOT_RECOGNIZED = "FACE_NOT_RECOGNIZED";
+    public static final String SIGNIN_DISABLED = "FACE_SIGNIN_DISABLED";
+    public static final String TOO_MANY_ATTEMPTS = "FACE_TOO_MANY_ATTEMPTS";
 
     private final String code;
     private final String reason;
@@ -49,6 +55,21 @@ public class FaceCaptureException extends ApiException {
     public static FaceCaptureException unavailable() {
         return new FaceCaptureException(UNAVAILABLE, "UNAVAILABLE", null,
                 "Face verification is temporarily unavailable. Try again in a moment.");
+    }
+
+    public static FaceCaptureException notRecognized() {
+        return new FaceCaptureException(NOT_RECOGNIZED, "NOT_RECOGNIZED", null,
+                "This face does not match any account clearly enough. Sign in with your email instead.");
+    }
+
+    public static FaceCaptureException signInDisabled() {
+        return new FaceCaptureException(SIGNIN_DISABLED, "POLICY", null,
+                "Signing in with the face alone is turned off for this project.");
+    }
+
+    public static FaceCaptureException tooManyAttempts() {
+        return new FaceCaptureException(TOO_MANY_ATTEMPTS, "RATE_LIMIT", null,
+                "Too many unrecognised attempts. Wait a few minutes or sign in with your email.");
     }
 
     public String getCode() {

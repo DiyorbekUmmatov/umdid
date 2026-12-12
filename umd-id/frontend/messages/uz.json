@@ -44,8 +44,10 @@
     "faceModalTitle": "Yuzni tekshirish",
     "faceModalHint": "Kameraga qarang. Hisob:",
     "cancel": "Bekor qilish",
-    "emailFirst": "Yuz orqali kirish uchun avval hisobingiz emailini kiriting.",
-    "faceVerified": "Yuz tasdiqlandi. O‘tilmoqda…"
+    "emailFirst": "Yuz orqali kirish uchun telefon emas, email kiriting. Yoki faqat yuz orqali kirish uchun maydonni bo‘sh qoldiring.",
+    "faceVerified": "Yuz tasdiqlandi. O‘tilmoqda…",
+    "faceModalHintAny": "Kameraga qarang. Hisobingizni yuzingiz orqali topamiz.",
+    "faceNoEmailNote": "Faqat yuz orqali kirish uchun emailni bo‘sh qoldiring."
   },
   "passkey": {
     "title": "Passkey",
@@ -72,10 +74,10 @@
     "enrolledOk": "Yuz qo‘shildi. Besh tomondan olingan tasvirlar AES-256-GCM bilan shifrlandi, fotosuratlar saqlanmaydi.",
     "pose": {
       "CENTER": "To‘g‘ri kameraga qarang",
-      "LEFT": "Boshingizni chapga buring",
-      "RIGHT": "Boshingizni o‘ngga buring",
-      "UP": "Iyagingizni ko‘taring",
-      "DOWN": "Iyagingizni tushiring"
+      "LEFT": "Boshingizni chapga, yelkangiz tomon yarimgacha buring",
+      "RIGHT": "Boshingizni o‘ngga, yelkangiz tomon yarimgacha buring",
+      "UP": "Boshingizni biroz orqaga eging",
+      "DOWN": "Boshingizni biroz pastga eging"
     },
     "scanner": {
       "starting": "Kamera yoqilmoqda…",
@@ -111,7 +113,11 @@
       "LIVENESS": "Jonlilik tekshiruvidan o‘tmadi: foto, ekran yoki niqobga o‘xshaydi.",
       "REENROLL": "Yuz profili eski dvigatel bilan yaratilgan. Xavfsizlik sozlamalarida yuzni qayta ro‘yxatdan o‘tkazing.",
       "UNKNOWN": "Yuz tekshiruvi muvaffaqiyatsiz. Qayta urining.",
-      "UNAVAILABLE": "Yuz tekshiruvi vaqtincha ishlamayapti. Birozdan keyin urinib ko'ring."
+      "UNAVAILABLE": "Yuz tekshiruvi vaqtincha ishlamayapti. Birozdan keyin urinib ko'ring.",
+      "step": "Qadam",
+      "NOT_RECOGNIZED": "Bu yuz hech bir hisobga mos kelmadi. Yorug‘roq joyda qayta urinib ko‘ring yoki avval emailni kiriting.",
+      "SIGNIN_DISABLED": "Bu loyihada faqat yuz orqali kirish o‘chirilgan. Passkey yoki parol bilan kiring.",
+      "TOO_MANY_ATTEMPTS": "Juda ko‘p muvaffaqiyatsiz urinish. Bir necha daqiqa kuting yoki email orqali kiring."
     },
     "setup": {
       "back": "Xavfsizlik sozlamalari",

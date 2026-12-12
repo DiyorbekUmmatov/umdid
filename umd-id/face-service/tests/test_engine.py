@@ -112,3 +112,37 @@ def test_sequence_of_walls_has_no_face(engine):
     walls = [wall(v) for v in (140, 150, 160)]
     steps = [("CENTER", walls[:1]), ("RIGHT", walls[1:2]), ("DOWN", walls[2:3])]
     assert reason(engine.analyze_sequence, steps) == "NO_FACE"
+
+
+def test_rejected_step_reports_its_index(engine):
+    walls = [wall(v) for v in (140, 150, 160)]
+    steps = [("CENTER", walls[:1]), ("RIGHT", walls[1:2]), ("DOWN", walls[2:3])]
+    with pytest.raises(CaptureRejected) as error:
+        engine.analyze_sequence(steps)
+    assert error.value.step == 0
+
+
+def test_turned_frames_tolerate_a_strong_turn_and_some_tilt():
+    # Frontal limits stay strict...
+    assert reason(check_pose, face(nose_x=135), Settings()) == "BAD_POSE"
+    # ...but a requested head turn may go well past them.
+    check_pose(face(nose_x=170), Settings(), max_yaw=1.6)
+    check_pose(face(eye_y=140), Settings(), max_yaw=1.6)  # ~27 degrees of roll
+
+
+def test_one_unusable_frame_does_not_fail_the_step(engine, monkeypatch):
+    calls = []
+
+    def fake(image, frontal=True):
+        calls.append(frontal)
+        if len(calls) == 2:
+            raise CaptureRejected("BAD_POSE")
+        return "frame"
+
+    monkeypatch.setattr(engine, "_analyze_frame", fake)
+    assert engine._analyze_step(1, "LEFT", [wall(10), wall(20)]) == ["frame"]
+
+    monkeypatch.setattr(engine, "_analyze_frame", lambda image, frontal=True: (_ for _ in ()).throw(CaptureRejected("BAD_POSE")))
+    with pytest.raises(CaptureRejected) as error:
+        engine._analyze_step(3, "UP", [wall(10), wall(20)])
+    assert (error.value.reason, error.value.step) == ("BAD_POSE", 3)

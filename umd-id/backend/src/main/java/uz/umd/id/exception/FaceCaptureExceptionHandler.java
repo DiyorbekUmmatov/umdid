@@ -33,6 +33,9 @@ public class FaceCaptureExceptionHandler {
         HttpStatus status = switch (ex.getCode()) {
             case FaceCaptureException.REENROLL_REQUIRED -> HttpStatus.CONFLICT;
             case FaceCaptureException.UNAVAILABLE -> HttpStatus.SERVICE_UNAVAILABLE;
+            case FaceCaptureException.NOT_RECOGNIZED -> HttpStatus.UNAUTHORIZED;
+            case FaceCaptureException.SIGNIN_DISABLED -> HttpStatus.FORBIDDEN;
+            case FaceCaptureException.TOO_MANY_ATTEMPTS -> HttpStatus.TOO_MANY_REQUESTS;
             default -> HttpStatus.UNPROCESSABLE_ENTITY;
         };
         Map<String, Object> details = new LinkedHashMap<>();

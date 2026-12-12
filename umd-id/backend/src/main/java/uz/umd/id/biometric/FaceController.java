@@ -24,11 +24,36 @@ import uz.umd.id.util.CookieUtils;
 public class FaceController {
 
     private final FaceBiometricService faceService;
+    private final FaceIdentificationService identificationService;
     private final AuthService authService;
 
-    public FaceController(FaceBiometricService faceService, AuthService authService) {
+    public FaceController(FaceBiometricService faceService, FaceIdentificationService identificationService,
+                          AuthService authService) {
         this.faceService = faceService;
+        this.identificationService = identificationService;
         this.authService = authService;
+    }
+
+    @PostMapping("/identification/start")
+    @Operation(summary = "Start a sign-in without an email: the account is found from the face (1:N)")
+    public ResponseEntity<ApiResponse<FaceIdentifyStartResponse>> startIdentification(HttpServletRequest servletRequest) {
+        var resp = identificationService.start(servletRequest.getRemoteAddr());
+        return ResponseEntity.ok(ApiResponse.ok("Follow the head movements shown on screen", resp));
+    }
+
+    @PostMapping("/identification/complete")
+    @Operation(summary = "Submit the camera frames; signs in the recognised account")
+    public ResponseEntity<ApiResponse<AuthResponse>> completeIdentification(
+            @RequestBody FaceIdentifyCompleteRequest request,
+            HttpServletRequest servletRequest,
+            HttpServletResponse servletResponse) {
+        String ip = servletRequest.getRemoteAddr();
+        String ua = servletRequest.getHeader(HttpHeaders.USER_AGENT);
+        User user = identificationService.identify(request, ip, ua);
+        AuthResponse authResponse = authService.loginWithVerifiedUser(
+                user, "FACE", "Face Recognition Camera", request.deviceFingerprint(), ip, ua);
+        attachAuthCookies(servletResponse, authResponse);
+        return ResponseEntity.ok(ApiResponse.ok("Signed in by face", authResponse));
     }
 
     @PostMapping("/enrollment/start")

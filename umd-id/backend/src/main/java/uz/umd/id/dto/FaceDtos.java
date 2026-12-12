@@ -304,4 +304,10 @@ public final class FaceDtos {
             boolean runtimeStandaloneEligible,
             List<String> requiredGestures
     ) {}
+
+    /** A sign-in without an email: the head-pose sequence to follow. */
+    public record FaceIdentifyStartResponse(String poseChallengeId, List<String> poseSteps, int expiresIn) {}
+
+    /** The camera frames of that sequence; the account is found from the face. */
+    public record FaceIdentifyCompleteRequest(String poseChallengeId, List<FaceFrame> frames, String deviceFingerprint) {}
 }

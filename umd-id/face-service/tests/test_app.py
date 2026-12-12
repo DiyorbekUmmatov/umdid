@@ -118,8 +118,8 @@ def test_challenges_are_random_and_start_frontal(client):
         assert sorted(full["steps"][1:]) == ["DOWN", "LEFT", "RIGHT", "UP"]
         seen.add(tuple(full["steps"]))
         quick = client.post("/v1/challenges", json={"profile": "quick"}).json()["steps"]
-        assert len(quick) == 3 and quick[0] == "CENTER"
-        assert {quick[1], quick[2]} & {"LEFT", "RIGHT"} and {quick[1], quick[2]} & {"UP", "DOWN"}
+        assert len(quick) == 4 and quick[0] == "CENTER"
+        assert {"LEFT", "RIGHT"} <= set(quick[1:]) and set(quick[1:]) & {"UP", "DOWN"}
     assert len(seen) > 5
 
 
@@ -224,6 +224,16 @@ def test_missing_gallery_is_an_error_not_an_unknown_person(client, clock):
     client.put("/v1/galleries/g", json=gallery(a=unit(0)))
     assert client.delete("/v1/galleries/g").status_code == 204
     assert client.post("/v1/galleries/g/identify", json=sequence(client, clock)).status_code == 404
+
+
+def test_stale_gallery_is_reported_before_the_challenge_is_spent(client, clock):
+    client.put("/v1/galleries/g", json=gallery(a=unit(0)) | {"revision": "r1"})
+    body = sequence(client, clock, revision="r2")
+    response = client.post("/v1/galleries/g/identify", json=body)
+    assert (response.status_code, response.json()["detail"]) == (409, "GALLERY_STALE")
+    # Reloaded under the new revision, the same capture is still accepted.
+    client.put("/v1/galleries/g", json=gallery(a=unit(0)) | {"revision": "r2"})
+    assert client.post("/v1/galleries/g/identify", json=body).json()["outcome"] == "MATCH"
 
 
 def test_galleries_are_isolated(client, clock):

@@ -8,7 +8,7 @@ from face_service.geometry import (
 from synthetic import HEAD, capture, curled, flat, project
 
 FULL = [CENTER, LEFT, UP, RIGHT, DOWN]
-QUICK = [CENTER, RIGHT, DOWN]
+QUICK = [CENTER, RIGHT, LEFT, DOWN]
 
 
 def pass_rate(model, steps, trials=200, seed=0, **kwargs):
@@ -79,10 +79,41 @@ def test_pose_directions_follow_the_person_not_the_image():
         assert pose_reached(name, current, base, s), name
         assert not pose_reached(CENTER, current, base, s), name
     assert pose_reached(CENTER, base, base, s)
-    assert not pose_reached(LEFT, Pose(turn=0.9, tilt=base.tilt), base, s)  # too far to trust
+    assert pose_reached(LEFT, Pose(turn=0.9, tilt=base.tilt), base, s)  # a strong turn still counts
+    assert pose_reached(LEFT, Pose(turn=1.2, tilt=base.tilt), base, s)  # past max_turn: followed, not used for depth
+    assert not pose_reached(LEFT, Pose(turn=-1.2, tilt=base.tilt), base, s)  # the wrong way
 
 
 def test_challenge_must_start_with_a_frontal_step():
     rng = np.random.default_rng(5)
     with pytest.raises(ValueError):
         analyze_structure(capture(HEAD, [LEFT, RIGHT, UP], rng))
+
+
+def test_a_slight_nod_is_enough_when_the_turns_are_clear():
+    """Webcam users nod only a few degrees; the turns carry the 3D evidence."""
+    import synthetic
+    saved = dict(synthetic.ANGLES)
+    try:
+        synthetic.ANGLES.update(UP=(0, -4), DOWN=(0, 4))
+        assert pass_rate(HEAD, FULL) >= 0.95
+        assert pass_rate(HEAD, QUICK) >= 0.95
+        assert pass_rate(flat(), FULL) == 0
+        assert pass_rate(flat(), QUICK) == 0
+    finally:
+        synthetic.ANGLES.clear()
+        synthetic.ANGLES.update(saved)
+
+
+def test_a_strong_turn_still_counts():
+    """Turning far past the shoulder midpoint follows the prompt; it must not be a miss."""
+    import synthetic
+    saved = dict(synthetic.ANGLES)
+    try:
+        synthetic.ANGLES.update(LEFT=(62, 0), RIGHT=(-62, 0))
+        assert pass_rate(HEAD, FULL) >= 0.95
+        assert pass_rate(HEAD, QUICK) >= 0.95
+        assert pass_rate(flat(), FULL) == 0
+    finally:
+        synthetic.ANGLES.clear()
+        synthetic.ANGLES.update(saved)

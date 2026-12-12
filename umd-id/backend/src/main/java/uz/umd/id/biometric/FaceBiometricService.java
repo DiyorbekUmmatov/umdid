@@ -245,6 +245,27 @@ public class FaceBiometricService {
                         .orElseThrow(() -> new ResourceNotFoundException("No project found")));
     }
 
+    /** The project of the current request (tenant context), as face sign-in sees it. */
+    public Project currentProject() {
+        return resolveCurrentProject();
+    }
+
+    /**
+     * The decrypted face-service templates of an enrolled profile, for loading a 1:N gallery.
+     * Each release of a broker-held key is a ceremony of its own, so it is audited and single-use.
+     */
+    public List<double[]> decryptServiceTemplates(Project project, FaceProfile profile) {
+        byte[] key = resolveTemplateDecryptionKey(project, profile.getUser(), profile, UUID.randomUUID(), null);
+        byte[] plain;
+        try {
+            plain = CryptoUtils.decryptAesGcm(profile.getEncryptedTemplate(), profile.getEncryptionIv(),
+                    profile.getEncryptionTag(), key);
+        } finally {
+            Arrays.fill(key, (byte) 0);
+        }
+        return uz.umd.id.biometric.faceservice.FaceServiceClient.unpack(bytesToVector(plain));
+    }
+
     @Transactional
     public FaceEnrollmentStartResponse startEnrollment(UUID userId, FaceEnrollmentStartRequest request) {
         Project project = resolveCurrentProject();
@@ -751,7 +772,7 @@ public class FaceBiometricService {
         // Standalone production safeguard: If policy strictly disallows standalone face login
         if (!allowStandalone) {
             log.warn("Phase 3 Safeguard: Standalone face authentication rejected for user {} because allowFaceStandalone is false in policy", user.getEmail());
-            throw new UnauthorizedException("Standalone face authentication is currently disabled by project security policy. Phase 4 Presentation Attack Detection (PAD) is required before unattended standalone biometric login can be authorized.");
+            throw new UnauthorizedException("Standalone face authentication is currently disabled for this project. Sign in with a passkey, or ask an administrator to allow face sign-in.");
         }
         if (!runtimeStandaloneAllowed && !faceServicePad) {
             log.warn("Stage 4.5 Safeguard: Standalone face authentication blocked for user {} because empirical gate/calibration prerequisites are missing", user.getEmail());

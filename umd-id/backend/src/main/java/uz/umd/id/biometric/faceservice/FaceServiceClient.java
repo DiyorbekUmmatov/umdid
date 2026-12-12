@@ -89,6 +89,44 @@ public class FaceServiceClient {
         return toResult(post("/v1/verify", body));
     }
 
+    /** Outcome of a 1:N search: MATCH (with personId), NO_MATCH, AMBIGUOUS, LIVENESS_FAILED or RETRY. */
+    public record IdentifyResult(String outcome, String personId, Double score, String reason, Integer step) {
+        public boolean matched() {
+            return "MATCH".equals(outcome) && personId != null;
+        }
+    }
+
+    /** Loads (or replaces) a gallery of people, each with up to five templates. */
+    public void replaceGallery(String galleryId, String revision, Map<String, List<double[]>> people) {
+        List<Map<String, Object>> list = new ArrayList<>();
+        people.forEach((id, templates) -> list.add(Map.of("person_id", id, "embeddings", templates)));
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("embedding_model", EMBEDDING_MODEL);
+        body.put("people", list);
+        body.put("revision", revision);
+        post("PUT", "/v1/galleries/" + galleryId, body);
+    }
+
+    /**
+     * Searches a gallery. Returns empty when the gallery is missing or holds another revision:
+     * the challenge is not spent then, so the caller reloads the gallery and asks again.
+     */
+    public java.util.Optional<IdentifyResult> identify(String galleryId, String revision,
+                                                       String challengeId, List<FaceFrame> frames) {
+        Map<String, Object> body = sequence(challengeId, frames);
+        body.put("revision", revision);
+        JsonNode result = send("POST", "/v1/galleries/" + galleryId + "/identify", body, 404, 409);
+        if (result == null) {
+            return java.util.Optional.empty();
+        }
+        return java.util.Optional.of(new IdentifyResult(
+                result.path("outcome").asText("RETRY"),
+                result.hasNonNull("person_id") ? result.get("person_id").asText() : null,
+                result.hasNonNull("score") ? result.get("score").asDouble() : null,
+                result.hasNonNull("reason") ? result.get("reason").asText() : null,
+                result.hasNonNull("step") ? result.get("step").asInt() : null));
+    }
+
     /** Flattens templates into one array for encrypted storage. */
     public static double[] pack(List<double[]> templates) {
         double[] packed = new double[templates.size() * EMBEDDING_DIM];
@@ -140,6 +178,15 @@ public class FaceServiceClient {
     }
 
     private JsonNode post(String path, Object payload) {
+        return post("POST", path, payload);
+    }
+
+    private JsonNode post(String method, String path, Object payload) {
+        return send(method, path, payload);
+    }
+
+    /** Sends a request; answers with a status listed in {@code soft} come back as null. */
+    private JsonNode send(String method, String path, Object payload, int... soft) {
         if (!isEnabled()) {
             throw FaceCaptureException.unavailable();
         }
@@ -148,10 +195,15 @@ public class FaceServiceClient {
                     .timeout(Duration.ofSeconds(20))
                     .header("Authorization", "Bearer " + token)
                     .header("Content-Type", "application/json")
-                    .POST(HttpRequest.BodyPublishers.ofByteArray(mapper.writeValueAsBytes(payload)))
+                    .method(method, HttpRequest.BodyPublishers.ofByteArray(mapper.writeValueAsBytes(payload)))
                     .build();
             HttpResponse<byte[]> response = http.send(request, HttpResponse.BodyHandlers.ofByteArray());
             int status = response.statusCode();
+            for (int code : soft) {
+                if (status == code) {
+                    return null;
+                }
+            }
             if (status == 413 || status == 422) {
                 // Oversized or unreadable frames: the person can simply try again.
                 throw FaceCaptureException.retry("INVALID_IMAGE", null);

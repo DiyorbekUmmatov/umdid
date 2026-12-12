@@ -44,8 +44,10 @@
     "faceModalTitle": "Face verification",
     "faceModalHint": "Look at the camera. Signing in as",
     "cancel": "Cancel",
-    "emailFirst": "Enter your account email first to use face verification.",
-    "faceVerified": "Face verified. Redirecting…"
+    "emailFirst": "Face sign-in works with an email, not a phone number. Or leave the field empty to be recognised by your face.",
+    "faceVerified": "Face verified. Redirecting…",
+    "faceModalHintAny": "Look at the camera. We will find your account by your face.",
+    "faceNoEmailNote": "Leave the email empty to be recognised by your face."
   },
   "passkey": {
     "title": "Passkeys",
@@ -72,10 +74,10 @@
     "enrolledOk": "Face enrolled. Views from five angles are encrypted with AES-256-GCM; photos are not stored.",
     "pose": {
       "CENTER": "Look straight at the camera",
-      "LEFT": "Turn your head left",
-      "RIGHT": "Turn your head right",
-      "UP": "Lift your chin",
-      "DOWN": "Lower your chin"
+      "LEFT": "Turn your head left, about halfway to your shoulder",
+      "RIGHT": "Turn your head right, about halfway to your shoulder",
+      "UP": "Tilt your head back a little",
+      "DOWN": "Nod down a little"
     },
     "scanner": {
       "starting": "Starting the camera…",
@@ -111,7 +113,11 @@
       "LIVENESS": "Liveness check failed: this looks like a photo, a screen or a mask.",
       "REENROLL": "Your face profile was created with the old engine. Enroll your face again in Security settings.",
       "UNKNOWN": "Face check failed. Try again.",
-      "UNAVAILABLE": "Face verification is temporarily unavailable. Try again in a moment."
+      "UNAVAILABLE": "Face verification is temporarily unavailable. Try again in a moment.",
+      "step": "Step",
+      "NOT_RECOGNIZED": "We could not match this face to an account. Try again in better light, or enter your email first.",
+      "SIGNIN_DISABLED": "Signing in with the face alone is turned off for this project. Use a passkey or your password.",
+      "TOO_MANY_ATTEMPTS": "Too many unrecognised attempts. Wait a few minutes or sign in with your email."
     },
     "setup": {
       "back": "Security settings",
