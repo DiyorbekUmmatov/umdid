@@ -157,3 +157,42 @@ test("UmdClient register and login serialize exact backend LoginRequest/Register
   assert.equal(captured[0].body.consentTerms, true);
   assert.equal(captured[1].body.identifier, "u@umd.uz");
 });
+
+test("Face sign-in with 3D liveness: start returns poses, complete sends frames", async () => {
+  const calls = [];
+  const fakeFetch = async (url, init) => {
+    calls.push({ url, body: JSON.parse(init.body) });
+    if (url.endsWith("/face/verification/start")) {
+      return new Response(
+        JSON.stringify({ data: { challenge: "c-1", poseChallengeId: "p-1", poseSteps: ["CENTER", "LEFT", "UP"] } }),
+        { status: 200 }
+      );
+    }
+    return new Response(JSON.stringify({ data: { accessToken: "jwt-2", user: { email: "bob@acme.uz" } } }), { status: 200 });
+  };
+  const umd = new UmdClient({ baseUrl: "http://x/api/v1", projectId: "p", fetchImpl: fakeFetch });
+
+  const start = await umd.startFaceLogin("bob@acme.uz");
+  assert.deepEqual(start.poseSteps, ["CENTER", "LEFT", "UP"]);
+  const frames = start.poseSteps.map((_, step) => ({ step, image: "data:image/jpeg;base64,AAAA" }));
+  const session = await umd.completeFaceLogin({ email: "bob@acme.uz", challenge: start.challenge, poseChallengeId: start.poseChallengeId, frames });
+
+  assert.equal(session.accessToken, "jwt-2");
+  assert.equal(umd.getAccessToken(), "jwt-2");
+  assert.equal(calls[1].body.poseChallengeId, "p-1");
+  assert.equal(calls[1].body.frames.length, 3);
+  assert.equal(calls[1].body.templateVector, undefined);
+});
+
+test("UmdApiError exposes the error code and face retry details", async () => {
+  const fakeFetch = async () =>
+    new Response(
+      JSON.stringify({ status: 422, error: "FACE_RETRY", message: "try again", details: { reason: "POSE_NOT_REACHED", step: 2 } }),
+      { status: 422 }
+    );
+  const umd = new UmdClient({ baseUrl: "http://x/api/v1", projectId: "p", fetchImpl: fakeFetch });
+  await assert.rejects(
+    umd.completeFaceLogin({ email: "a@b.uz", challenge: "c", poseChallengeId: "p", frames: [] }),
+    (err) => err.name === "UmdApiError" && err.status === 422 && err.code === "FACE_RETRY" && err.details.step === 2
+  );
+});

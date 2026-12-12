@@ -212,6 +212,6 @@ class FaceVerificationThresholdTest {
 
         UnauthorizedException ex = assertThrows(UnauthorizedException.class, () ->
                 faceService.verifyAuthentication(req, "127.0.0.1", "Chrome"));
-        assertTrue(ex.getMessage().contains("Presentation Attack Detection (PAD) is required"));
+        assertTrue(ex.getMessage().contains("Standalone face authentication is currently disabled"));
     }
 }

@@ -3,10 +3,13 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ShieldCheck, Fingerprint, ScanFace, User, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { Logo } from "./Logo";
 import { api } from "@/lib/api";
+
+const AUTH_ROUTES = ["/login", "/register", "/verify", "/recover"];
 
 export function Navbar() {
   const { t } = useTranslation();
@@ -20,91 +23,84 @@ export function Navbar() {
   const handleLogout = async () => {
     try {
       await api.auth.logout();
+    } finally {
       setUser(null);
-      window.location.href = "/login";
-    } catch {
       window.location.href = "/login";
     }
   };
 
-  const isAuthPage = pathname === "/login" || pathname === "/register" || pathname === "/verify";
+  const isAuthPage = AUTH_ROUTES.includes(pathname);
+  const isMarketing = pathname === "/";
+
+  const links = [
+    { href: "/#features", label: t("nav.features") },
+    { href: "/#security", label: t("nav.security") },
+    { href: "/#developers", label: t("nav.developers") },
+    { href: "/#pricing", label: t("nav.pricing") },
+  ];
+
+  const initial = (user?.firstName?.[0] || user?.email?.[0] || "U").toUpperCase();
 
   return (
-    <header className="sticky top-0 z-50 w-full backdrop-blur-xl bg-navy-900/80 border-b border-slate-800/80">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        {/* Brand */}
-        <Link href="/" className="flex items-center gap-3 group">
-          <div className="relative w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-purple-600 flex items-center justify-center shadow-lg shadow-blue-500/20 group-hover:shadow-blue-500/40 transition-all duration-300">
-            <ShieldCheck className="w-5 h-5 text-white" />
-            <div className="absolute -inset-0.5 rounded-xl bg-blue-500 opacity-20 blur group-hover:opacity-40 transition-opacity" />
-          </div>
-          <div className="flex flex-col">
-            <span className="font-extrabold text-lg tracking-tight bg-gradient-to-r from-white via-slate-100 to-slate-300 bg-clip-text text-transparent">
-              UMD ID
-            </span>
-            <span className="text-[10px] uppercase tracking-widest text-blue-400 font-semibold -mt-1">
-              Biometric Auth
-            </span>
-          </div>
-        </Link>
+    <header className="sticky top-0 z-50 w-full border-b border-line bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
+      <div className="page-container flex h-14 items-center justify-between gap-6">
+        <div className="flex items-center gap-8">
+          <Link href="/" aria-label="UMD ID" className="rounded-md">
+            <Logo />
+          </Link>
 
-        {/* Navigation links */}
-        {!isAuthPage && (
-          <nav className="hidden md:flex items-center gap-6 text-sm text-slate-300">
-            <Link href="/#features" className="hover:text-blue-400 transition-colors">
-              {t("nav.features")}
-            </Link>
-            <Link href="/#security" className="hover:text-blue-400 transition-colors">
-              {t("nav.security")}
-            </Link>
-            <Link href="/#architecture" className="hover:text-blue-400 transition-colors">
-              {t("nav.architecture")}
-            </Link>
-            <Link href="/dashboard" className="hover:text-blue-400 transition-colors">
-              {t("nav.dashboard")}
-            </Link>
-          </nav>
-        )}
+          {isMarketing && (
+            <nav className="hidden items-center gap-1 md:flex">
+              {links.map((l) => (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  className="rounded-md px-3 py-1.5 text-sm text-fg-muted transition-colors hover:text-fg"
+                >
+                  {l.label}
+                </Link>
+              ))}
+            </nav>
+          )}
+        </div>
 
-        {/* Controls & Actions */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <LanguageSwitcher />
 
-          {user ? (
-            <div className="flex items-center gap-2">
-              <Link
-                href="/dashboard"
-                className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800/70 hover:bg-slate-700/80 border border-slate-700 text-sm text-slate-200 transition-all"
-              >
-                <div className="w-6 h-6 rounded-full bg-blue-600 flex items-center justify-center text-xs font-bold text-white">
-                  {user.firstName ? user.firstName[0].toUpperCase() : "U"}
-                </div>
-                <span className="hidden sm:inline font-medium">{user.firstName || user.email}</span>
-              </Link>
-              <button
-                onClick={handleLogout}
-                className="p-2 rounded-lg bg-slate-800/50 hover:bg-red-500/20 text-slate-400 hover:text-red-400 border border-slate-700/60 transition-colors"
-                title={t("nav.logout")}
-              >
-                <LogOut className="w-4 h-4" />
-              </button>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2">
-              <Link
-                href="/login"
-                className="px-3.5 py-1.5 text-sm font-medium text-slate-300 hover:text-white transition-colors"
-              >
-                {t("nav.login")}
-              </Link>
-              <Link
-                href="/register"
-                className="px-4 py-1.5 rounded-lg text-sm font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-md shadow-blue-600/30 hover:shadow-blue-600/50 transition-all duration-200"
-              >
-                {t("nav.register")}
-              </Link>
-            </div>
-          )}
+          {!isAuthPage &&
+            (user ? (
+              <div className="flex items-center gap-1.5">
+                <Link
+                  href="/dashboard"
+                  className="flex h-8 items-center gap-2 rounded-lg border border-line bg-surface pl-1 pr-3 text-sm text-fg transition-colors hover:bg-surface-raised"
+                >
+                  <span className="flex h-6 w-6 items-center justify-center rounded-md bg-neutral-800 text-[11px] font-bold text-fg">
+                    {initial}
+                  </span>
+                  <span className="hidden max-w-[160px] truncate font-medium sm:inline">
+                    {user.firstName || user.email}
+                  </span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  title={t("nav.logout")}
+                  aria-label={t("nav.logout")}
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-fg-subtle transition-colors hover:bg-surface-raised hover:text-fg"
+                >
+                  <LogOut className="h-4 w-4" />
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1.5">
+                <Link href="/login" className="btn btn-ghost btn-sm">
+                  {t("nav.login")}
+                </Link>
+                <Link href="/register" className="btn btn-primary btn-sm">
+                  {t("nav.register")}
+                </Link>
+              </div>
+            ))}
         </div>
       </div>
     </header>

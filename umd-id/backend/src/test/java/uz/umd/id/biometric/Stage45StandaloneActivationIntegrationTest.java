@@ -657,7 +657,7 @@ class Stage45StandaloneActivationIntegrationTest {
                                 activationGuardService,
                                 trackBPadProperties);
                 MockMvc standaloneMvc = MockMvcBuilders.standaloneSetup(
-                                new FaceController(empiricalFaceService, appContext.getBean(AuthService.class)))
+                                new FaceController(empiricalFaceService, appContext.getBean(FaceIdentificationService.class), appContext.getBean(AuthService.class)))
                                 .setControllerAdvice(new Stage44FaceRiskExceptionHandler(),
                                                 new GlobalExceptionHandler())
                                 .setMessageConverters(new MappingJackson2HttpMessageConverter(objectMapper))

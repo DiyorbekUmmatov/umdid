@@ -49,6 +49,7 @@ public class WebSecurityConfig {
                                 "/api/v1/passkeys/login/**",
                                 "/api/v1/passkeys/playground/**",
                                 "/api/v1/face/verification/**",
+                                "/api/v1/face/identification/**",
                                 "/api/v1/face/status",
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",

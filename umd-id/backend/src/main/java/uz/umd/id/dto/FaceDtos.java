@@ -20,13 +20,22 @@ public final class FaceDtos {
             boolean consentGranted
     ) {}
 
+    /** One camera frame of a guided capture: the challenge step it belongs to and a base64 JPEG. */
+    public record FaceFrame(int step, String image) {}
+
     public record FaceEnrollmentStartResponse(
             String challenge,
             String livenessPrompt,
             long timeoutSeconds,
             String modelVersion,
-            List<String> requiredGestures
+            List<String> requiredGestures,
+            @JsonInclude(JsonInclude.Include.NON_NULL) String poseChallengeId,
+            @JsonInclude(JsonInclude.Include.NON_NULL) List<String> poseSteps
     ) {
+        public FaceEnrollmentStartResponse(String challenge, String livenessPrompt, long timeoutSeconds, String modelVersion, List<String> requiredGestures) {
+            this(challenge, livenessPrompt, timeoutSeconds, modelVersion, requiredGestures, null, null);
+        }
+
         public FaceEnrollmentStartResponse(String challenge, String livenessPrompt, long timeoutSeconds, String modelVersion) {
             this(challenge, livenessPrompt, timeoutSeconds, modelVersion, List.of("BLINK", "TURN_LEFT"));
         }
@@ -42,10 +51,20 @@ public final class FaceDtos {
             @Deprecated boolean livenessPassed,
             double qualityScore,
             String policyVersion,
-            ActiveGesturePayload activeGesturePayload
+            ActiveGesturePayload activeGesturePayload,
+            String poseChallengeId,
+            List<FaceFrame> frames
     ) {
+        public FaceEnrollmentCompleteRequest(String challenge, List<Double> templateVector, boolean livenessPassed, double qualityScore, String policyVersion, ActiveGesturePayload activeGesturePayload) {
+            this(challenge, templateVector, livenessPassed, qualityScore, policyVersion, activeGesturePayload, null, null);
+        }
+
         public FaceEnrollmentCompleteRequest(String challenge, List<Double> templateVector, boolean livenessPassed, double qualityScore, String policyVersion) {
             this(challenge, templateVector, livenessPassed, qualityScore, policyVersion, null);
+        }
+
+        public boolean frameBased() {
+            return frames != null && !frames.isEmpty();
         }
 
         public FaceEnrollmentCompleteRequest(String challenge, List<Double> templateVector, boolean livenessPassed, double qualityScore) {
@@ -61,8 +80,14 @@ public final class FaceDtos {
             String challenge,
             String livenessPrompt,
             long timeoutSeconds,
-            List<String> requiredGestures
+            List<String> requiredGestures,
+            @JsonInclude(JsonInclude.Include.NON_NULL) String poseChallengeId,
+            @JsonInclude(JsonInclude.Include.NON_NULL) List<String> poseSteps
     ) {
+        public FaceVerificationStartResponse(String challenge, String livenessPrompt, long timeoutSeconds, List<String> requiredGestures) {
+            this(challenge, livenessPrompt, timeoutSeconds, requiredGestures, null, null);
+        }
+
         public FaceVerificationStartResponse(String challenge, String livenessPrompt, long timeoutSeconds) {
             this(challenge, livenessPrompt, timeoutSeconds, List.of("BLINK", "TURN_LEFT"));
         }
@@ -74,8 +99,18 @@ public final class FaceDtos {
             List<Double> templateVector,
             @Deprecated boolean livenessPassed,
             String deviceFingerprint,
-            ActiveGesturePayload activeGesturePayload
+            ActiveGesturePayload activeGesturePayload,
+            String poseChallengeId,
+            List<FaceFrame> frames
     ) {
+        public FaceVerificationCompleteRequest(String challenge, String email, List<Double> templateVector, boolean livenessPassed, String deviceFingerprint, ActiveGesturePayload activeGesturePayload) {
+            this(challenge, email, templateVector, livenessPassed, deviceFingerprint, activeGesturePayload, null, null);
+        }
+
+        public boolean frameBased() {
+            return frames != null && !frames.isEmpty();
+        }
+
         public FaceVerificationCompleteRequest(String challenge, String email, List<Double> templateVector, boolean livenessPassed, String deviceFingerprint) {
             this(challenge, email, templateVector, livenessPassed, deviceFingerprint, null);
         }
@@ -269,4 +304,10 @@ public final class FaceDtos {
             boolean runtimeStandaloneEligible,
             List<String> requiredGestures
     ) {}
+
+    /** A sign-in without an email: the head-pose sequence to follow. */
+    public record FaceIdentifyStartResponse(String poseChallengeId, List<String> poseSteps, int expiresIn) {}
+
+    /** The camera frames of that sequence; the account is found from the face. */
+    public record FaceIdentifyCompleteRequest(String poseChallengeId, List<FaceFrame> frames, String deviceFingerprint) {}
 }

@@ -315,7 +315,7 @@ export default function DeveloperPortalPage() {
       case "GET":
         return "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
       case "POST":
-        return "bg-blue-500/15 text-blue-300 border-blue-500/30";
+        return "bg-neutral-800/60 text-fg-muted border-line-strong";
       case "PUT":
       case "PATCH":
         return "bg-amber-500/15 text-amber-300 border-amber-500/30";
@@ -337,11 +337,11 @@ export default function DeveloperPortalPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="glass-panel p-6 rounded-2xl border border-slate-700/80 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="surface p-6 rounded-2xl border border-slate-700/80 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-blue-400 mb-1">
+          <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-fg-muted mb-1">
             <Code2 className="w-4 h-4" />
-            <span>Phase 8 • @umd-id/sdk</span>
+            <span>@umd-id/sdk</span>
           </div>
           <h1 className="text-2xl font-bold text-white">{t("developer.title")}</h1>
           <p className="text-sm text-slate-400 mt-1">{t("developer.subtitle")}</p>
@@ -352,19 +352,19 @@ export default function DeveloperPortalPage() {
             href="/playground/passkey"
             className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 transition-colors"
           >
-            Passkey Playground
+            Passkey playground
           </Link>
           <Link
             href="/playground/face"
             className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 transition-colors"
           >
-            Face & PAD Playground
+            Face playground
           </Link>
           <a
             href={`${(process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1").replace(/\/api\/v1\/?$/, "")}/swagger-ui/index.html`}
             target="_blank"
             rel="noreferrer"
-            className="px-3.5 py-2 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 text-xs font-semibold text-blue-300 border border-blue-500/30 inline-flex items-center gap-1.5 transition-colors"
+            className="px-3.5 py-2 rounded-xl bg-neutral-800/60 hover:bg-neutral-700 text-xs font-semibold text-fg-muted border border-line-strong inline-flex items-center gap-1.5 transition-colors"
           >
             <span>{t("developer.openSwagger")}</span>
             <ExternalLink className="w-3.5 h-3.5" />
@@ -388,17 +388,17 @@ export default function DeveloperPortalPage() {
 
       {/* Org & Project Bar */}
       {orgs.length === 0 ? (
-        <div className="glass-panel p-8 rounded-2xl border border-slate-700/80 text-center space-y-4">
+        <div className="surface p-8 rounded-2xl border border-slate-700/80 text-center space-y-4">
           <p className="text-sm text-slate-300">{t("developer.noOrgs")}</p>
           <Link
             href="/dashboard/organizations"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-neutral-50 hover:bg-neutral-200 text-neutral-950 text-sm font-semibold"
           >
             <span>{t("developer.goToSaas")}</span>
           </Link>
         </div>
       ) : (
-        <div className="glass-panel p-4 rounded-2xl border border-slate-700/80 flex flex-col sm:flex-row sm:items-center gap-4">
+        <div className="surface p-4 rounded-2xl border border-slate-700/80 flex flex-col sm:flex-row sm:items-center gap-4">
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 shrink-0">
             {t("developer.selectOrgProj")}:
           </span>
@@ -435,7 +435,7 @@ export default function DeveloperPortalPage() {
           onClick={() => setTab("sdk")}
           className={`px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 border transition-all ${
             tab === "sdk"
-              ? "bg-blue-600/20 text-blue-300 border-blue-500/40"
+              ? "bg-neutral-800/60 text-fg-muted border-line-strong"
               : "bg-slate-900/60 text-slate-400 border-slate-700/60 hover:text-white"
           }`}
         >
@@ -447,7 +447,7 @@ export default function DeveloperPortalPage() {
           onClick={() => setTab("webhooks")}
           className={`px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 border transition-all ${
             tab === "webhooks"
-              ? "bg-blue-600/20 text-blue-300 border-blue-500/40"
+              ? "bg-neutral-800/60 text-fg-muted border-line-strong"
               : "bg-slate-900/60 text-slate-400 border-slate-700/60 hover:text-white"
           }`}
         >
@@ -459,7 +459,7 @@ export default function DeveloperPortalPage() {
           onClick={() => setTab("openapi")}
           className={`px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 border transition-all ${
             tab === "openapi"
-              ? "bg-blue-600/20 text-blue-300 border-blue-500/40"
+              ? "bg-neutral-800/60 text-fg-muted border-line-strong"
               : "bg-slate-900/60 text-slate-400 border-slate-700/60 hover:text-white"
           }`}
         >
@@ -472,17 +472,17 @@ export default function DeveloperPortalPage() {
       {tab === "sdk" && snippets && (
         <div className="space-y-5">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="glass-panel p-4 rounded-2xl border border-slate-700/80">
+            <div className="surface p-4 rounded-2xl border border-slate-700/80">
               <div className="text-[11px] uppercase text-slate-400 font-semibold">Project UUID</div>
-              <div className="text-xs font-mono text-blue-300 mt-1 break-all">{snippets.projectId}</div>
+              <div className="text-xs font-mono text-fg-muted mt-1 break-all">{snippets.projectId}</div>
             </div>
-            <div className="glass-panel p-4 rounded-2xl border border-slate-700/80">
+            <div className="surface p-4 rounded-2xl border border-slate-700/80">
               <div className="text-[11px] uppercase text-slate-400 font-semibold">SDK Package</div>
               <div className="text-xs font-mono text-emerald-300 mt-1">{snippets.packageName} • npm install @umd-id/sdk</div>
             </div>
-            <div className="glass-panel p-4 rounded-2xl border border-slate-700/80">
+            <div className="surface p-4 rounded-2xl border border-slate-700/80">
               <div className="text-[11px] uppercase text-slate-400 font-semibold">Environment</div>
-              <div className="text-xs font-mono text-purple-300 mt-1">{snippets.environment} ({snippets.projectIdentifier})</div>
+              <div className="text-xs font-mono text-neutral-300 mt-1">{snippets.environment} ({snippets.projectIdentifier})</div>
             </div>
           </div>
 
@@ -491,7 +491,7 @@ export default function DeveloperPortalPage() {
             { id: "react", title: "2. Next.js / React Biometric Components (@umd-id/sdk/react)", code: snippets.reactComponentSnippet },
             { id: "wh", title: "3. Backend HMAC-SHA256 Webhook Verifier (@umd-id/sdk/webhooks)", code: snippets.webhookVerifierSnippet },
           ].map((block) => (
-            <div key={block.id} className="glass-panel rounded-2xl border border-slate-700/80 overflow-hidden">
+            <div key={block.id} className="surface rounded-2xl border border-slate-700/80 overflow-hidden">
               <div className="px-5 py-3 bg-slate-900/80 border-b border-slate-800 flex items-center justify-between">
                 <span className="text-xs font-semibold text-slate-200">{block.title}</span>
                 <button
@@ -532,9 +532,9 @@ export default function DeveloperPortalPage() {
           )}
 
           {/* Register Form */}
-          <form onSubmit={handleCreateWebhook} className="glass-panel p-5 rounded-2xl border border-slate-700/80 space-y-4">
+          <form onSubmit={handleCreateWebhook} className="surface p-5 rounded-2xl border border-slate-700/80 space-y-4">
             <h2 className="text-sm font-bold text-white flex items-center gap-2">
-              <Plus className="w-4 h-4 text-blue-400" />
+              <Plus className="w-4 h-4 text-fg-subtle" />
               <span>{t("developer.registerWebhook")}</span>
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -566,7 +566,7 @@ export default function DeveloperPortalPage() {
                       onClick={() => toggleEventSelection(ev)}
                       className={`px-2.5 py-1 rounded-lg text-[11px] font-mono border transition-colors ${
                         selected
-                          ? "bg-blue-600/20 text-blue-300 border-blue-500/40"
+                          ? "bg-neutral-800/60 text-fg-muted border-line-strong"
                           : "bg-slate-900 text-slate-400 border-slate-700"
                       }`}
                     >
@@ -579,14 +579,14 @@ export default function DeveloperPortalPage() {
             <button
               type="submit"
               disabled={busy || newEvents.length === 0}
-              className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-semibold"
+              className="px-4 py-2 rounded-xl bg-neutral-50 hover:bg-neutral-200 disabled:opacity-50 text-neutral-950 text-xs font-semibold"
             >
               {t("developer.createWebhookBtn")}
             </button>
           </form>
 
           {/* Registered Endpoints */}
-          <div className="glass-panel p-5 rounded-2xl border border-slate-700/80 space-y-3">
+          <div className="surface p-5 rounded-2xl border border-slate-700/80 space-y-3">
             <h3 className="text-sm font-bold text-white">
               {t("developer.endpoints")} ({webhooks.length})
             </h3>
@@ -614,7 +614,7 @@ export default function DeveloperPortalPage() {
                       {ep.description && <p className="text-xs text-slate-400">{ep.description}</p>}
                       <div className="flex flex-wrap gap-1 pt-1">
                         {(ep.events || []).map((ev: string) => (
-                          <span key={ev} className="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-mono text-blue-300">
+                          <span key={ev} className="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-mono text-fg-muted">
                             {ev}
                           </span>
                         ))}
@@ -626,7 +626,7 @@ export default function DeveloperPortalPage() {
                         type="button"
                         disabled={busy}
                         onClick={() => handleSendTestPing(ep.id)}
-                        className="px-3 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/30 text-xs font-medium inline-flex items-center gap-1"
+                        className="px-3 py-1.5 rounded-lg bg-neutral-800/60 hover:bg-neutral-700 text-fg-muted border border-line-strong text-xs font-medium inline-flex items-center gap-1"
                       >
                         <Send className="w-3.5 h-3.5" />
                         <span>{t("developer.testPing")}</span>
@@ -665,7 +665,7 @@ export default function DeveloperPortalPage() {
           </div>
 
           {/* Interactive HMAC Verifier */}
-          <form onSubmit={handleVerifySignature} className="glass-panel p-5 rounded-2xl border border-slate-700/80 space-y-3">
+          <form onSubmit={handleVerifySignature} className="surface p-5 rounded-2xl border border-slate-700/80 space-y-3">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
               <span>{t("developer.verifyTitle")}</span>
@@ -696,7 +696,7 @@ export default function DeveloperPortalPage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold"
+                className="px-4 py-2 rounded-xl bg-neutral-50 hover:bg-neutral-200 text-neutral-950 text-xs font-semibold"
               >
                 {t("developer.verifyBtn")}
               </button>
@@ -709,7 +709,7 @@ export default function DeveloperPortalPage() {
           </form>
 
           {/* Delivery Audit Table */}
-          <div className="glass-panel p-5 rounded-2xl border border-slate-700/80 space-y-3">
+          <div className="surface p-5 rounded-2xl border border-slate-700/80 space-y-3">
             <h3 className="text-sm font-bold text-white">
               {t("developer.deliveries")} ({deliveries.length})
             </h3>
@@ -759,7 +759,7 @@ export default function DeveloperPortalPage() {
 
       {/* TAB 3: Interactive OpenAPI Explorer */}
       {tab === "openapi" && (
-        <div className="glass-panel p-5 rounded-2xl border border-slate-700/80 space-y-4">
+        <div className="surface p-5 rounded-2xl border border-slate-700/80 space-y-4">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
               <h2 className="text-base font-bold text-white">

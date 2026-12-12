@@ -71,6 +71,19 @@ export interface AuthResponse {
   user: UserDto;
 }
 
+/** Error envelope returned by the API: {status, error, message, timestamp, details?}. */
+export class ApiError extends Error {
+  constructor(
+    public readonly status: number,
+    message: string,
+    public readonly code?: string,
+    public readonly details?: Record<string, any>
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
 async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers || {});
   if (!headers.has("Content-Type") && !(options.body instanceof FormData)) {
@@ -86,8 +99,12 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
   const json = await response.json().catch(() => null);
 
   if (!response.ok) {
-    const errorMsg = json?.message || json?.error || `Request failed with status ${response.status}`;
-    throw new Error(errorMsg);
+    throw new ApiError(
+      response.status,
+      json?.message || json?.error || `Request failed with status ${response.status}`,
+      typeof json?.error === "string" ? json.error : undefined,
+      json?.details ?? json?.validationErrors ?? undefined
+    );
   }
 
   return (json?.data !== undefined ? json.data : json) as T;
@@ -121,12 +138,40 @@ export const api = {
   face: {
     startEnrollment: (policyVersion: string = "v1.0", consentGranted: boolean = true) =>
       request<any>("/face/enrollment/start", { method: "POST", body: JSON.stringify({ policyVersion, consentGranted }) }),
-    completeEnrollment: (body: { challenge: string; templateVector: number[]; livenessPassed: boolean; qualityScore: number; policyVersion: string; activeGesturePayload?: any }) =>
+    completeEnrollment: (body: {
+      challenge: string;
+      policyVersion: string;
+      poseChallengeId?: string;
+      frames?: { step: number; image: string }[];
+      templateVector?: number[];
+      livenessPassed?: boolean;
+      qualityScore?: number;
+      activeGesturePayload?: any;
+    }) =>
       request<string>("/face/enrollment/complete", { method: "POST", body: JSON.stringify(body) }),
     startVerification: (email: string) =>
       request<any>("/face/verification/start", { method: "POST", body: JSON.stringify({ email }) }),
-    completeVerification: (body: { challenge: string; email: string; templateVector: number[]; livenessPassed: boolean; deviceFingerprint?: string; activeGesturePayload?: any }) =>
+    completeVerification: (body: {
+      challenge: string;
+      email: string;
+      deviceFingerprint?: string;
+      poseChallengeId?: string;
+      frames?: { step: number; image: string }[];
+      templateVector?: number[];
+      livenessPassed?: boolean;
+      activeGesturePayload?: any;
+    }) =>
       request<AuthResponse>("/face/verification/complete", { method: "POST", body: JSON.stringify(body) }),
+    /** Sign-in without an email: the account is found from the face. */
+    startIdentification: () =>
+      request<{ poseChallengeId: string; poseSteps: string[]; expiresIn: number }>(
+        "/face/identification/start", { method: "POST", body: "{}" }),
+    completeIdentification: (body: {
+      poseChallengeId: string;
+      frames: { step: number; image: string }[];
+      deviceFingerprint?: string;
+    }) =>
+      request<AuthResponse>("/face/identification/complete", { method: "POST", body: JSON.stringify(body) }),
     testPlaygroundVerification: (body: { templateVector: number[]; customThreshold?: number; confidencePolicy?: string; livenessPassed: boolean }) =>
       request<{
         verified: boolean;

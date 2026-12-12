@@ -1,45 +1,57 @@
 {
   "brand": {
     "name": "UMD ID",
-    "tagline": "Standalone Biometric Authentication Platform",
-    "description": "Secure enterprise passwordless authentication using FIDO2/WebAuthn Passkeys and independent camera face recognition."
+    "tagline": "Passkey and face authentication",
+    "description": "Passwordless sign-in for web and mobile products: FIDO2 passkeys and face verification with liveness checks."
   },
   "nav": {
     "features": "Features",
     "security": "Security",
-    "architecture": "Architecture",
-    "login": "Sign In",
-    "register": "Register",
+    "login": "Sign in",
+    "register": "Get started",
     "dashboard": "Dashboard",
-    "logout": "Log Out"
+    "logout": "Sign out",
+    "developers": "Developers",
+    "pricing": "Pricing",
+    "account": "Account"
   },
   "auth": {
     "loginTitle": "Sign in to UMD ID",
-    "loginSubtitle": "Access your account with biometric passkeys or face recognition",
-    "registerTitle": "Create your UMD ID",
-    "registerSubtitle": "Set up enterprise-grade biometric security for your identity",
-    "emailOrPhone": "Email or Phone Number",
+    "loginSubtitle": "Use a passkey, your face, or a password.",
+    "registerTitle": "Create your account",
+    "registerSubtitle": "It takes a minute. You can add a passkey and face sign-in afterwards.",
+    "emailOrPhone": "Email or phone number",
     "password": "Password",
-    "confirmPassword": "Confirm Password",
-    "firstName": "First Name",
-    "lastName": "Last Name",
-    "phoneNumber": "Phone Number",
+    "confirmPassword": "Confirm password",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "phoneNumber": "Phone number",
     "rememberMe": "Remember me",
     "forgotPassword": "Forgot password?",
-    "loginWithPasskey": "Sign in with Passkey (Face ID / Windows Hello)",
-    "loginWithFace": "Sign in with Face Recognition (Camera)",
-    "loginWithPassword": "Sign in with Password",
+    "loginWithPasskey": "Continue with a passkey",
+    "loginWithFace": "Continue with face verification",
+    "loginWithPassword": "Use password instead",
     "alreadyHaveAccount": "Already have an account?",
     "dontHaveAccount": "Don't have an account?",
     "termsConsent": "I agree to the Terms of Service and Privacy Policy",
-    "biometricConsent": "I consent to encrypted biometric template processing",
+    "biometricConsent": "Allow UMD ID to process my face template in encrypted form",
     "or": "or",
     "submit": "Continue",
-    "processing": "Verifying..."
+    "processing": "Verifying...",
+    "recover": "Lost access to your device?",
+    "recoverLink": "Use a recovery code",
+    "createAccount": "Create account",
+    "faceModalTitle": "Face verification",
+    "faceModalHint": "Look at the camera. Signing in as",
+    "cancel": "Cancel",
+    "emailFirst": "Face sign-in works with an email, not a phone number. Or leave the field empty to be recognised by your face.",
+    "faceVerified": "Face verified. Redirecting…",
+    "faceModalHintAny": "Look at the camera. We will find your account by your face.",
+    "faceNoEmailNote": "Leave the email empty to be recognised by your face."
   },
   "passkey": {
-    "title": "Passkey Settings",
-    "subtitle": "Phishing-resistant authentication using device biometric hardware",
+    "title": "Passkeys",
+    "subtitle": "Sign in with your device's built-in biometrics or a security key.",
     "registerNew": "Register New Passkey",
     "deviceLabel": "Device Label",
     "registeredDevices": "Registered Passkeys",
@@ -49,8 +61,8 @@
     "supported": "Your browser and operating system fully support WebAuthn Passkeys"
   },
   "face": {
-    "title": "Independent Face Recognition",
-    "subtitle": "Camera-based live vector verification and authenticated AES-GCM storage",
+    "title": "Face verification",
+    "subtitle": "Enroll your face to sign in with the camera. Only an encrypted template is stored.",
     "startEnrollment": "Enroll Face Identity",
     "cameraPrompt": "Center your face in the oval frame with clear lighting",
     "livenessChecking": "Liveness check in progress: blink eyes or move slightly...",
@@ -58,26 +70,126 @@
     "deleteProfile": "Delete Biometric Profile",
     "qualityScore": "Biometric Quality Score",
     "modelVersion": "Model Version",
-    "encryptionStatus": "Encrypted with AES-256-GCM"
+    "encryptionStatus": "Encrypted with AES-256-GCM",
+    "enrolledOk": "Face enrolled. Views from five angles are encrypted with AES-256-GCM; photos are not stored.",
+    "pose": {
+      "CENTER": "Look straight at the camera",
+      "LEFT": "Turn your head left, about halfway to your shoulder",
+      "RIGHT": "Turn your head right, about halfway to your shoulder",
+      "UP": "Tilt your head back a little",
+      "DOWN": "Nod down a little"
+    },
+    "scanner": {
+      "starting": "Starting the camera…",
+      "position": "Fit your face in the oval",
+      "holdStill": "Hold still",
+      "analyzing": "Checking depth and identity…",
+      "depthCheck": "3D liveness check",
+      "legacyCheck": "Basic check (no 3D)",
+      "enrollHint": "We capture your face from several angles in a random order. A photo or a screen cannot follow these movements.",
+      "cameraRequired": "Camera access required",
+      "retry": "Try again",
+      "denied": "Camera access was denied. Allow it in the browser settings and try again.",
+      "noCamera": "No camera was found on this device.",
+      "busy": "The camera is used by another app.",
+      "unsupported": "This browser cannot use the camera here. Open the site over HTTPS in Chrome, Safari or Edge."
+    },
+    "retry": {
+      "POSE_NOT_REACHED": "The movement was not clear enough. Move further on this step:",
+      "NO_FACE": "No face found. Face the camera.",
+      "MULTIPLE_FACES": "Only one person should be in the frame.",
+      "FACE_TOO_SMALL": "Move closer to the camera.",
+      "BAD_POSE": "Keep your head upright and don't turn too far.",
+      "TOO_DARK": "Too dark. Add light in front of you.",
+      "TOO_BRIGHT": "Too much light on your face.",
+      "BLURRY": "The image is blurred. Move a little slower.",
+      "FACE_CHANGED": "The face changed between frames. Try again.",
+      "DUPLICATE_FRAMES": "The camera sent identical frames. Try again.",
+      "INVALID_IMAGE": "A frame could not be read. Try again.",
+      "CHALLENGE_EXPIRED": "Time ran out. Start again.",
+      "TOO_FAST": "That was faster than a person can move. Start again.",
+      "FRAME_COUNT": "Some frames are missing. Try again.",
+      "FRAME_ORDER": "Frames arrived out of order. Try again.",
+      "LIVENESS": "Liveness check failed: this looks like a photo, a screen or a mask.",
+      "REENROLL": "Your face profile was created with the old engine. Enroll your face again in Security settings.",
+      "UNKNOWN": "Face check failed. Try again.",
+      "UNAVAILABLE": "Face verification is temporarily unavailable. Try again in a moment.",
+      "step": "Step",
+      "NOT_RECOGNIZED": "We could not match this face to an account. Try again in better light, or enter your email first.",
+      "SIGNIN_DISABLED": "Signing in with the face alone is turned off for this project. Use a passkey or your password.",
+      "TOO_MANY_ATTEMPTS": "Too many unrecognised attempts. Wait a few minutes or sign in with your email."
+    },
+    "setup": {
+      "back": "Security settings",
+      "statusTitle": "Face profile",
+      "active": "Active",
+      "notSetUp": "Not set up",
+      "enrolledOn": "Enrolled",
+      "enrollTitle": "Set up face sign-in",
+      "reenrollTitle": "Enroll again",
+      "consent": "I agree that UMD ID processes my face to create an encrypted template for sign-in. Photos are not stored. I can delete the template at any time (biometric policy v1.0).",
+      "consentRequired": "Consent is required before the camera opens.",
+      "openCamera": "Open camera",
+      "cancel": "Cancel",
+      "deleteConfirm": "Delete your face profile? You will no longer be able to sign in with your face until you enroll again.",
+      "deleted": "Face profile deleted.",
+      "howTitle": "How the check works",
+      "how": [
+        {
+          "title": "Random movements",
+          "body": "You are asked to turn and tilt your head in an order chosen by the server. The order changes every time and expires in 60 seconds."
+        },
+        {
+          "title": "Depth from several angles",
+          "body": "Five points on the face are tracked across the views. On a real head the nose moves differently from the eyes and mouth; on a photo or a screen they move together."
+        },
+        {
+          "title": "Encrypted templates",
+          "body": "Only numeric templates are kept, encrypted with AES-256-GCM. Camera frames are discarded after the check."
+        }
+      ],
+      "limits": "No camera-only check is perfect. A 3D mask or a well-made video can still get through, so for high-risk access combine face sign-in with a passkey."
+    }
   },
   "dashboard": {
     "welcome": "Welcome back",
-    "securityScore": "Security Health",
+    "securityScore": "Security level",
     "overview": "Overview",
     "profile": "Profile",
     "security": "Security",
     "devices": "Devices",
-    "activity": "Activity Log",
-    "privacy": "Privacy & Consent",
-    "organizations": "SaaS Portal",
-    "developer": "Developer & SDK",
+    "activity": "Activity",
+    "privacy": "Privacy",
+    "organizations": "Organizations",
+    "developer": "Developers",
     "activeSessions": "Active Sessions",
-    "recentLogins": "Recent Logins",
-    "logoutAll": "Log Out All Devices"
+    "recentLogins": "Recent sign-ins",
+    "logoutAll": "Log Out All Devices",
+    "overviewSubtitle": "Your sign-in methods and recent activity.",
+    "methods": "Sign-in methods",
+    "passkeys": "Passkeys",
+    "faceVerification": "Face verification",
+    "notConfigured": "Not set up",
+    "configured": "Active",
+    "enrolled": "Enrolled",
+    "manage": "Manage",
+    "setUp": "Set up",
+    "recommendations": "Recommendations",
+    "viewAll": "View all",
+    "noLogins": "No sign-ins yet.",
+    "success": "Success",
+    "failed": "Failed",
+    "scoreHigh": "Strong",
+    "scoreGood": "Good",
+    "scoreLow": "Needs attention",
+    "passkeyHint": "Device biometrics: Touch ID, Face ID, Windows Hello.",
+    "faceHint": "Camera-based check with liveness detection.",
+    "account": "Account",
+    "workspace": "Workspace"
   },
   "saas": {
-    "title": "UMD SaaS Organization & Project Portal",
-    "subtitle": "Manage multi-tenant organizations, RBAC teams, API keys, origins, policies, module dependencies, and usage analytics.",
+    "title": "Organizations & projects",
+    "subtitle": "Manage organizations, team roles, projects, API keys, allowed origins, policies and usage.",
     "organizations": "Organizations",
     "createOrg": "Create Organization",
     "orgName": "Organization Name",
@@ -89,9 +201,9 @@
     "projName": "Project Name",
     "projId": "Project Identifier",
     "environment": "Environment",
-    "teamMembers": "Team Members & RBAC",
+    "teamMembers": "Team members",
     "inviteEmail": "Teammate Email",
-    "role": "RBAC Role",
+    "role": "Role",
     "inviteBtn": "Invite Member",
     "apiKeys": "API Credentials",
     "keyName": "Key Name",
@@ -127,14 +239,14 @@
     "auditLogs": "Security & Login Audit"
   },
   "developer": {
-    "title": "Developer Portal, SDK & Webhooks",
-    "subtitle": "Integrate WebAuthn passkeys and face biometrics in under 10 lines with @umd-id/sdk, configure HMAC-SHA256 webhooks, and explore OpenAPI.",
-    "tabSdk": "SDK Quickstart (<10 lines)",
-    "tabWebhooks": "Webhooks & HMAC Signing",
-    "tabOpenApi": "OpenAPI Explorer",
+    "title": "Developers",
+    "subtitle": "Integrate passkeys and face verification with @umd-id/sdk, configure signed webhooks and browse the API reference.",
+    "tabSdk": "SDK quickstart",
+    "tabWebhooks": "Webhooks",
+    "tabOpenApi": "API reference",
     "selectOrgProj": "Target Organization & Project",
-    "noOrgs": "Create an organization and project in SaaS Portal first to configure webhooks and generate project-scoped SDK snippets.",
-    "goToSaas": "Open SaaS Portal",
+    "noOrgs": "Create an organization and a project first to configure webhooks and get project-specific SDK snippets.",
+    "goToSaas": "Go to organizations",
     "registerWebhook": "Register Webhook Endpoint",
     "webhookUrl": "Endpoint URL (https://... or http://localhost:...)",
     "webhookDesc": "Description",
@@ -147,6 +259,283 @@
     "deliveries": "Recent Webhook Deliveries",
     "verifyTitle": "Interactive HMAC Signature Verifier",
     "verifyBtn": "Verify X-UMD-Signature",
-    "openSwagger": "Open Full Swagger UI"
+    "openSwagger": "Open Swagger UI"
+  },
+  "landing": {
+    "eyebrow": "Passkeys · Face verification · REST API",
+    "title": "Passwordless sign-in for your product",
+    "subtitle": "UMD ID adds passkeys and face verification with liveness checks to any web or mobile app. Run it as a ready-made portal, or integrate through the REST API and TypeScript SDK.",
+    "ctaPrimary": "Create an account",
+    "ctaSecondary": "View API docs",
+    "note": "No face photos are stored. Templates are encrypted with AES-256-GCM.",
+    "methodsEyebrow": "Sign-in methods",
+    "methodsTitle": "Two strong factors, one integration",
+    "methodsSubtitle": "Offer passkeys where devices support them and face verification where they don't. Users choose; your policy decides what is allowed.",
+    "passkeyTitle": "Passkeys (FIDO2 / WebAuthn)",
+    "passkeyBody": "Sign in with Face ID, Touch ID, Windows Hello or an Android device. The private key never leaves the user's device.",
+    "passkeyPoints": [
+      "Phishing-resistant: bound to your domain",
+      "Signature counters detect cloned authenticators",
+      "Works with platform and roaming security keys"
+    ],
+    "faceTitle": "Face verification",
+    "faceBody": "Camera-based sign-in in any browser. The server checks that a real three-dimensional head is in front of the camera before it compares faces.",
+    "facePoints": [
+      "3D check: the head is seen from several angles in a random order",
+      "Rejects printed photos and phone or monitor screens",
+      "Templates encrypted at rest; frames are never stored"
+    ],
+    "stepsEyebrow": "Integration",
+    "stepsTitle": "Live in an afternoon",
+    "steps": [
+      {
+        "title": "Create a project",
+        "body": "Set up an organization, invite your team and choose an environment."
+      },
+      {
+        "title": "Configure access",
+        "body": "Add allowed origins, generate an API key and set your authentication policy."
+      },
+      {
+        "title": "Integrate",
+        "body": "Call the REST API or install @umd-id/sdk. Receive a signed webhook for every sign-in."
+      }
+    ],
+    "securityEyebrow": "Security",
+    "securityTitle": "Security you can explain to an auditor",
+    "securityItems": [
+      {
+        "title": "Encrypted templates",
+        "body": "AES-256-GCM with a unique IV per record. Encryption keys come from the environment and are never stored in PostgreSQL."
+      },
+      {
+        "title": "Single-use challenges",
+        "body": "Every passkey and face ceremony uses a short-lived random challenge that can be consumed only once."
+      },
+      {
+        "title": "Tenant isolation",
+        "body": "Organizations, projects and users are isolated at the data layer and covered by integration tests."
+      },
+      {
+        "title": "Origin allow-lists",
+        "body": "API requests and WebAuthn origins are checked against each project's allowed domains."
+      },
+      {
+        "title": "Signed webhooks",
+        "body": "Events are signed with HMAC-SHA256 and retried with backoff until delivered."
+      },
+      {
+        "title": "Consent and erasure",
+        "body": "Biometric consent is recorded, and users can delete their face profile at any time."
+      }
+    ],
+    "devEyebrow": "Developers",
+    "devTitle": "Built for developers",
+    "devBody": "A documented REST API, an OpenAPI 3 spec and a typed SDK. Everything the portal does, your backend can do too.",
+    "devPoints": [
+      "REST API with OpenAPI 3 specification",
+      "TypeScript SDK with React helpers",
+      "HMAC-signed webhooks with delivery logs",
+      "Per-project API keys with rotation"
+    ],
+    "devCta": "Open developer docs",
+    "plansEyebrow": "Pricing",
+    "plansTitle": "Two ways to use UMD ID",
+    "plansSubtitle": "Start with the hosted portal or build on the API. Talk to us about volume and on-premise deployment.",
+    "portalName": "Portal",
+    "portalDesc": "A complete sign-in and account portal for your users and team, hosted by us.",
+    "portalPoints": [
+      "Hosted sign-in, recovery and account pages",
+      "Team roles, audit log and session control",
+      "Authentication policies without code"
+    ],
+    "portalCta": "Get started",
+    "apiName": "API",
+    "apiDesc": "Embed passkeys and face verification in your own product and interface.",
+    "apiPoints": [
+      "REST API and TypeScript SDK",
+      "Usage analytics per project",
+      "Webhooks for every authentication event"
+    ],
+    "apiCta": "Read the docs",
+    "ctaTitle": "Ready to retire passwords?",
+    "ctaBody": "Create an account, set up a project and try both sign-in methods in a few minutes.",
+    "liveness": {
+      "eyebrow": "Face liveness",
+      "title": "A photo is flat. A head is not.",
+      "body": "During sign-in the person turns and tilts their head in a random order. UMD ID tracks five points on the face and measures how the nose moves against the eyes and mouth. A printed photo or a screen keeps all five points on one plane, so it fails, however it is held or bent.",
+      "real": "Real head",
+      "photo": "Photo or screen",
+      "predicted": "where a flat face would put the nose",
+      "actual": "measured nose position",
+      "points": [
+        {
+          "title": "Random pose order",
+          "body": "Chosen by the server, single use, expires in 60 seconds. Recorded clips do not match the next request."
+        },
+        {
+          "title": "Parallax and 3D shape",
+          "body": "Views are combined into a 3D shape. The nose depth must fall in the human range."
+        },
+        {
+          "title": "Texture model",
+          "body": "A separate anti-spoofing model looks for print and screen artefacts in every frame."
+        }
+      ],
+      "limits": "No camera-only check is perfect: a 3D mask can still pass. For doors and payments, pair face sign-in with a passkey or an infrared camera."
+    }
+  },
+  "footer": {
+    "tagline": "Passkey and face authentication for web and mobile products.",
+    "product": "Product",
+    "developers": "Developers",
+    "company": "Company",
+    "features": "Features",
+    "security": "Security",
+    "pricing": "Pricing",
+    "signIn": "Sign in",
+    "docs": "API reference",
+    "openapi": "OpenAPI spec",
+    "sdk": "SDK",
+    "status": "System status",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "rights": "All rights reserved.",
+    "location": "Tashkent, Uzbekistan"
+  },
+  "common": {
+    "loading": "Loading…",
+    "error": "Something went wrong. Try again.",
+    "refresh": "Refresh",
+    "copied": "Copied",
+    "copyAll": "Copy all",
+    "save": "Save",
+    "cancel": "Cancel"
+  },
+  "activity": {
+    "title": "Activity",
+    "subtitle": "Sign-ins and security events on your account.",
+    "logins": "Sign-ins",
+    "events": "Security events",
+    "noLogins": "No sign-ins yet.",
+    "noEvents": "No security events yet.",
+    "success": "Succeeded",
+    "failed": "Failed",
+    "risk": "Risk",
+    "escalated": "Extra check required",
+    "method": {
+      "PASSWORD": "Password",
+      "PASSKEY": "Passkey",
+      "FACE": "Face",
+      "FACE_ID": "Face",
+      "BACKUP_CODE": "Recovery code",
+      "REFRESH": "Session refresh",
+      "OTP": "One-time code"
+    },
+    "level": {
+      "LOW": "Low",
+      "MEDIUM": "Medium",
+      "HIGH": "High",
+      "CRITICAL": "Critical",
+      "INFO": "Info",
+      "WARNING": "Warning"
+    },
+    "event": {}
+  },
+  "devices": {
+    "title": "Devices",
+    "subtitle": "Where your account is signed in. Sign out anything you don't recognise.",
+    "logoutAll": "Sign out everywhere",
+    "logoutAllConfirm": "Sign out of all sessions, including this one?",
+    "sessions": "Active sessions",
+    "noSessions": "No active sessions.",
+    "devices": "Known devices",
+    "noDevices": "No devices recorded yet.",
+    "webClient": "Web browser",
+    "browser": "Browser",
+    "lastActive": "active",
+    "lastSeen": "Last seen",
+    "signOut": "Sign out",
+    "sessionRevoked": "Session signed out.",
+    "trustAction": "Trust",
+    "trustedOk": "Device marked as trusted.",
+    "untrust": "Stop trusting",
+    "untrusted": "Device is no longer trusted. Sign-ins from it will get extra checks.",
+    "revoke": "Remove",
+    "revoked": "Device removed.",
+    "trust": {
+      "TRUSTED": "Trusted",
+      "RECOGNIZED": "Recognised",
+      "UNTRUSTED": "Not trusted",
+      "REVOKED": "Removed"
+    }
+  },
+  "privacy": {
+    "title": "Privacy",
+    "subtitle": "Your consents, biometric data and account deletion.",
+    "consents": "Consents",
+    "consentsHint": "Agreements you have given. Revoking biometric consent turns off face sign-in.",
+    "noConsents": "No consents recorded.",
+    "policy": "Policy",
+    "granted": "given",
+    "revoke": "Revoke",
+    "revokeConfirm": "Revoke this consent? Features that depend on it will stop working.",
+    "revoked": "Consent revoked.",
+    "consentType": {
+      "BIOMETRIC_FACE": "Face biometrics",
+      "TERMS": "Terms of service",
+      "PRIVACY": "Privacy policy",
+      "MARKETING": "Product updates"
+    },
+    "dangerZone": "Delete data",
+    "eraseFace": "Delete face data",
+    "eraseFaceHint": "Removes your encrypted face templates. You can enroll again later.",
+    "eraseFaceAction": "Delete face data",
+    "eraseFaceConfirm": "Delete all your face templates? Face sign-in stops working until you enroll again.",
+    "faceErased": "Face data deleted.",
+    "deleteAccount": "Delete account",
+    "deleteAccountHint": "Signs you out everywhere and permanently deletes your profile, passkeys and face data.",
+    "deleteAccountAction": "Delete account",
+    "deleteAccountConfirm": "Permanently delete your UMD ID account? This cannot be undone."
+  },
+  "securityPage": {
+    "title": "Security",
+    "subtitle": "Sign-in methods, recovery and account risk.",
+    "riskTitle": "Account risk",
+    "riskHint": "Based on your devices, network, recent failures and the project policy.",
+    "score": "Security score",
+    "trustedDevices": "Trusted devices",
+    "failed24h": "Failed sign-ins, 24 h",
+    "alerts": "High-risk alerts",
+    "noFactors": "No risk signals right now.",
+    "factor": {},
+    "passkeys": "Passkeys",
+    "passkeysHint": "Face ID, Touch ID, Windows Hello or a security key",
+    "addPasskey": "Add passkey",
+    "noPasskeys": "No passkeys yet.",
+    "added": "Added",
+    "revokePasskey": "Remove passkey",
+    "revokePasskeyConfirm": "Remove this passkey? You will no longer be able to sign in with it.",
+    "passkeyRevoked": "Passkey removed.",
+    "passkeyUnsupported": "This browser does not support passkeys.",
+    "passkeyReplaced": "New passkey added. Other sessions were signed out.",
+    "recovery": "Recovery",
+    "recoveryHint": "One-time codes to get back in if you lose your devices",
+    "replacePasskey": "Replace passkey",
+    "generateCodes": "Create recovery codes",
+    "rotateCodes": "Create new codes",
+    "rotateConfirm": "New codes replace all unused old ones. Continue?",
+    "codesGenerated": "Recovery codes created. Save them now: they are shown only once.",
+    "unusedCodes": "Unused codes",
+    "passwordFallback": "Password sign-in",
+    "on": "Allowed",
+    "off": "Turned off by policy",
+    "recoveryPage": "Lost access?",
+    "openRecovery": "Recovery page",
+    "saveCodes": "Save these codes somewhere safe. Each works once, and they won't be shown again."
+  },
+  "profile": {
+    "title": "Profile",
+    "subtitle": "Your name, contact details and language."
   }
 }

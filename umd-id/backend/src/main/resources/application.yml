@@ -42,6 +42,11 @@ app:
     model-version: "v1.2-facenet-512"
     liveness-required: true
     mode: ${BIOMETRIC_ENGINE_MODE:LOCAL_ENGINE}
+  # Internal face service (umd-id/face-service): frames in, 3D liveness + SFace out.
+  # When set, browser-computed face templates are refused.
+  face-service:
+    url: ${FACE_SERVICE_URL:}
+    token: ${FACE_SERVICE_TOKEN:}
   cors:
     allowed-origins:
       - "http://localhost:3000"

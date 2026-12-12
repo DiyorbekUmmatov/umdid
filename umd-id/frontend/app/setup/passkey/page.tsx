@@ -70,21 +70,21 @@ export default function SetupPasskeyPage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-10 w-full space-y-8">
+    <div className="w-full space-y-8">
       {/* Page Title */}
       <div>
-        <div className="flex items-center gap-2 text-xs font-mono uppercase text-blue-400 font-semibold mb-1">
+        <div className="flex items-center gap-2 text-xs font-mono uppercase text-fg-muted font-semibold mb-1">
           <Fingerprint className="w-4 h-4" />
           <span>FIDO2 / WebAuthn Configuration</span>
         </div>
-        <h1 className="text-3xl font-extrabold text-white">{t("passkey.title")}</h1>
+        <h1 className="text-3xl font-bold text-white">{t("passkey.title")}</h1>
         <p className="text-sm text-slate-400 mt-1">{t("passkey.subtitle")}</p>
       </div>
 
       {/* Compatibility Banner */}
-      <div className="glass-panel p-5 rounded-2xl flex items-center justify-between border border-slate-700/80">
+      <div className="surface p-5 rounded-2xl flex items-center justify-between border border-slate-700/80">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400">
+          <div className="w-10 h-10 rounded-xl bg-neutral-800/60 border border-line-strong flex items-center justify-center text-fg-muted">
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div>
@@ -118,9 +118,9 @@ export default function SetupPasskeyPage() {
       )}
 
       {/* Add New Passkey Card */}
-      <div className="glass-panel-glow p-6 rounded-2xl space-y-4">
+      <div className="surface p-6 rounded-2xl space-y-4">
         <h3 className="text-base font-bold text-white flex items-center gap-2">
-          <Plus className="w-4 h-4 text-blue-400" />
+          <Plus className="w-4 h-4 text-fg-subtle" />
           <span>{t("passkey.registerNew")}</span>
         </h3>
         <p className="text-xs text-slate-300">
@@ -138,7 +138,7 @@ export default function SetupPasskeyPage() {
           <button
             onClick={handleRegisterPasskey}
             disabled={registering}
-            className="px-6 py-2.5 rounded-xl font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs shadow-lg shadow-blue-600/30 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+            className="px-6 py-2.5 rounded-xl font-semibold bg-neutral-50 hover:bg-neutral-200 text-neutral-950 text-xs shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50"
           >
             <Fingerprint className="w-4 h-4" />
             <span>{registering ? "Prompting Device..." : "Enroll Passkey"}</span>
@@ -147,7 +147,7 @@ export default function SetupPasskeyPage() {
       </div>
 
       {/* Registered Passkeys List */}
-      <div className="glass-panel p-6 rounded-2xl space-y-4">
+      <div className="surface p-6 rounded-2xl space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-base font-bold text-white">{t("passkey.registeredDevices")}</h3>
           <span className="text-xs text-slate-400">{passkeys.length} active credentials</span>
@@ -162,7 +162,7 @@ export default function SetupPasskeyPage() {
             {passkeys.map((p) => (
               <div key={p.id} className="py-3.5 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-blue-400">
+                  <div className="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-fg-muted">
                     <Key className="w-4 h-4" />
                   </div>
                   <div>

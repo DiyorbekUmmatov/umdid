@@ -1,0 +1,4 @@
+.venv/
+models/*.onnx
+models/*.part
+data/

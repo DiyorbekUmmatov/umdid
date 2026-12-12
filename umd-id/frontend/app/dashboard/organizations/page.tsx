@@ -386,7 +386,7 @@ export default function SaaSOrganizationsPortalPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-white flex items-center gap-2.5">
-            <Building2 className="w-6 h-6 text-blue-400" />
+            <Building2 className="w-6 h-6 text-fg-subtle" />
             <span>{t("saas.title")}</span>
           </h1>
           <p className="text-xs text-slate-400 mt-1">{t("saas.subtitle")}</p>
@@ -401,7 +401,7 @@ export default function SaaSOrganizationsPortalPage() {
           </button>
           <button
             onClick={() => setShowNewOrg((v) => !v)}
-            className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center gap-1.5"
+            className="px-3.5 py-2 rounded-xl bg-neutral-50 hover:bg-neutral-200 text-neutral-950 text-xs font-semibold flex items-center gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>{t("saas.createOrg")}</span>
@@ -424,7 +424,7 @@ export default function SaaSOrganizationsPortalPage() {
 
       {/* Create Organization Drawer */}
       {showNewOrg && (
-        <form onSubmit={handleCreateOrg} className="glass-panel p-5 rounded-2xl border border-blue-500/30 space-y-4">
+        <form onSubmit={handleCreateOrg} className="surface p-5 rounded-2xl border border-line-strong space-y-4">
           <h3 className="text-sm font-bold text-white">{t("saas.createOrg")}</h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input
@@ -464,7 +464,7 @@ export default function SaaSOrganizationsPortalPage() {
             <button
               type="submit"
               disabled={busy}
-              className="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold"
+              className="px-4 py-1.5 rounded-lg bg-neutral-50 hover:bg-neutral-200 text-neutral-950 text-xs font-semibold"
             >
               {t("saas.createOrg")}
             </button>
@@ -474,7 +474,7 @@ export default function SaaSOrganizationsPortalPage() {
 
       {/* Organization Selector Cards */}
       {orgs.length === 0 ? (
-        <div className="glass-panel p-6 rounded-2xl border border-slate-700/80 text-xs text-slate-400">
+        <div className="surface p-6 rounded-2xl border border-slate-700/80 text-xs text-slate-400">
           {t("saas.noOrgs")}
         </div>
       ) : (
@@ -487,13 +487,13 @@ export default function SaaSOrganizationsPortalPage() {
                 onClick={() => setSelectedOrgId(o.id)}
                 className={`text-left p-4 rounded-2xl border transition-all ${
                   active
-                    ? "bg-blue-600/15 border-blue-500 shadow-md shadow-blue-600/10"
-                    : "glass-panel border-slate-700/80 hover:border-slate-600"
+                    ? "bg-neutral-800/60 border-blue-500 shadow-md"
+                    : "surface border-slate-700/80 hover:border-slate-600"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <h4 className="font-bold text-sm text-white truncate">{o.name}</h4>
-                  <span className="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-mono text-blue-300">
+                  <span className="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-mono text-fg-muted">
                     {o.myRole}
                   </span>
                 </div>
@@ -512,9 +512,9 @@ export default function SaaSOrganizationsPortalPage() {
       {selectedOrg && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left: Team Members & RBAC */}
-          <div className="lg:col-span-5 glass-panel p-5 rounded-2xl border border-slate-700/80 space-y-4">
+          <div className="lg:col-span-5 surface p-5 rounded-2xl border border-slate-700/80 space-y-4">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Users className="w-4 h-4 text-indigo-400" />
+              <Users className="w-4 h-4 text-fg-subtle" />
               <span>{t("saas.teamMembers")} ({members.length})</span>
             </h3>
 
@@ -542,7 +542,7 @@ export default function SaaSOrganizationsPortalPage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="w-full py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"
+                className="w-full py-1.5 rounded-xl bg-neutral-50 hover:bg-neutral-200 text-neutral-950 text-xs font-semibold"
               >
                 {t("saas.inviteBtn")}
               </button>
@@ -590,7 +590,7 @@ export default function SaaSOrganizationsPortalPage() {
           </div>
 
           {/* Right: Projects List & Creator */}
-          <div className="lg:col-span-7 glass-panel p-5 rounded-2xl border border-slate-700/80 space-y-4">
+          <div className="lg:col-span-7 surface p-5 rounded-2xl border border-slate-700/80 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
                 <FolderKanban className="w-4 h-4 text-emerald-400" />
@@ -598,7 +598,7 @@ export default function SaaSOrganizationsPortalPage() {
               </h3>
               <button
                 onClick={() => setShowNewProject((v) => !v)}
-                className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1"
+                className="px-3 py-1.5 rounded-lg bg-neutral-50 hover:bg-neutral-200 text-neutral-950 text-xs font-semibold flex items-center gap-1"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{t("saas.createProject")}</span>
@@ -645,7 +645,7 @@ export default function SaaSOrganizationsPortalPage() {
                   <button
                     type="submit"
                     disabled={busy}
-                    className="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-semibold"
+                    className="px-3 py-1 rounded-lg bg-neutral-50 hover:bg-neutral-200 text-neutral-950 text-xs font-semibold"
                   >
                     {t("saas.createProject")}
                   </button>
@@ -677,7 +677,7 @@ export default function SaaSOrganizationsPortalPage() {
                         className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold ${
                           p.environment === "PRODUCTION"
                             ? "bg-rose-500/20 text-rose-300"
-                            : "bg-blue-500/20 text-blue-300"
+                            : "bg-neutral-800/60 text-fg-muted"
                         }`}
                       >
                         {p.environment}
@@ -693,7 +693,7 @@ export default function SaaSOrganizationsPortalPage() {
 
       {/* Selected Project Portal Workspace */}
       {selectedProj && (
-        <div className="glass-panel p-6 rounded-2xl border border-slate-700/80 space-y-5">
+        <div className="surface p-6 rounded-2xl border border-slate-700/80 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
             <div>
               <h3 className="text-lg font-bold text-white">{selectedProj.name}</h3>
@@ -706,7 +706,7 @@ export default function SaaSOrganizationsPortalPage() {
               <button
                 onClick={() => setProjectTab("analytics")}
                 className={`px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 ${
-                  projectTab === "analytics" ? "bg-blue-600 text-white" : "text-slate-400 hover:text-white"
+                  projectTab === "analytics" ? "bg-neutral-50 text-neutral-950" : "text-slate-400 hover:text-white"
                 }`}
               >
                 <BarChart3 className="w-3.5 h-3.5" />
@@ -715,7 +715,7 @@ export default function SaaSOrganizationsPortalPage() {
               <button
                 onClick={() => setProjectTab("credentials")}
                 className={`px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 ${
-                  projectTab === "credentials" ? "bg-blue-600 text-white" : "text-slate-400 hover:text-white"
+                  projectTab === "credentials" ? "bg-neutral-50 text-neutral-950" : "text-slate-400 hover:text-white"
                 }`}
               >
                 <Key className="w-3.5 h-3.5" />
@@ -724,7 +724,7 @@ export default function SaaSOrganizationsPortalPage() {
               <button
                 onClick={() => setProjectTab("modules")}
                 className={`px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 ${
-                  projectTab === "modules" ? "bg-blue-600 text-white" : "text-slate-400 hover:text-white"
+                  projectTab === "modules" ? "bg-neutral-50 text-neutral-950" : "text-slate-400 hover:text-white"
                 }`}
               >
                 <Cpu className="w-3.5 h-3.5" />
@@ -733,7 +733,7 @@ export default function SaaSOrganizationsPortalPage() {
               <button
                 onClick={() => setProjectTab("policy")}
                 className={`px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 ${
-                  projectTab === "policy" ? "bg-blue-600 text-white" : "text-slate-400 hover:text-white"
+                  projectTab === "policy" ? "bg-neutral-50 text-neutral-950" : "text-slate-400 hover:text-white"
                 }`}
               >
                 <Shield className="w-3.5 h-3.5" />
@@ -752,7 +752,7 @@ export default function SaaSOrganizationsPortalPage() {
                 </div>
                 <div className="p-3 rounded-xl bg-navy-900 border border-slate-800">
                   <span className="text-[10px] text-slate-400 uppercase block">{t("saas.activeSessions")}</span>
-                  <span className="text-lg font-bold text-blue-400">{analytics.activeSessionsCount}</span>
+                  <span className="text-lg font-bold text-fg-muted">{analytics.activeSessionsCount}</span>
                 </div>
                 <div className="p-3 rounded-xl bg-navy-900 border border-slate-800">
                   <span className="text-[10px] text-slate-400 uppercase block">{t("saas.passkeysCount")}</span>
@@ -760,7 +760,7 @@ export default function SaaSOrganizationsPortalPage() {
                 </div>
                 <div className="p-3 rounded-xl bg-navy-900 border border-slate-800">
                   <span className="text-[10px] text-slate-400 uppercase block">{t("saas.facesCount")}</span>
-                  <span className="text-lg font-bold text-purple-400">{analytics.enrolledFaces}</span>
+                  <span className="text-lg font-bold text-neutral-300">{analytics.enrolledFaces}</span>
                 </div>
                 <div className="p-3 rounded-xl bg-navy-900 border border-slate-800">
                   <span className="text-[10px] text-slate-400 uppercase block">{t("saas.logins24h")}</span>
@@ -859,7 +859,7 @@ export default function SaaSOrganizationsPortalPage() {
               {/* API Credentials */}
               <div className="space-y-3">
                 <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                  <Key className="w-4 h-4 text-amber-400" />
+                  <Key className="w-4 h-4 text-fg-subtle" />
                   <span>{t("saas.apiKeys")}</span>
                 </h4>
                 <form onSubmit={handleCreateApiKey} className="flex gap-2">
@@ -901,7 +901,7 @@ export default function SaaSOrganizationsPortalPage() {
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => handleRotateKey(c.id)}
-                            className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-blue-500/20 text-blue-300 text-[11px] font-semibold flex items-center gap-1"
+                            className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-neutral-700 text-fg-muted text-[11px] font-semibold flex items-center gap-1"
                           >
                             <RotateCw className="w-3 h-3" />
                             <span>{t("saas.rotate")}</span>
@@ -923,7 +923,7 @@ export default function SaaSOrganizationsPortalPage() {
               {/* Allowed Origins */}
               <div className="space-y-3 pt-4 border-t border-slate-800">
                 <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                  <Globe className="w-4 h-4 text-blue-400" />
+                  <Globe className="w-4 h-4 text-fg-subtle" />
                   <span>{t("saas.origins")}</span>
                 </h4>
                 <p className="text-[11px] text-slate-400">
@@ -950,7 +950,7 @@ export default function SaaSOrganizationsPortalPage() {
                   <button
                     type="submit"
                     disabled={busy}
-                    className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold"
+                    className="px-4 py-2 rounded-xl bg-neutral-50 hover:bg-neutral-200 text-neutral-950 text-xs font-semibold"
                   >
                     {t("saas.addOrigin")}
                   </button>
@@ -962,7 +962,7 @@ export default function SaaSOrganizationsPortalPage() {
                       <div>
                         <span className="font-mono text-white">{o.originUrl}</span>
                         {o.isWildcardAllowed && (
-                          <span className="ml-2 px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 text-[10px]">
+                          <span className="ml-2 px-1.5 py-0.5 rounded bg-neutral-800/60 text-neutral-300 text-[10px]">
                             WILDCARD
                           </span>
                         )}
@@ -985,7 +985,7 @@ export default function SaaSOrganizationsPortalPage() {
           {projectTab === "modules" && (
             <div className="space-y-3">
               <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                <Cpu className="w-4 h-4 text-purple-400" />
+                <Cpu className="w-4 h-4 text-neutral-300" />
                 <span>{t("saas.modulesTitle")}</span>
               </h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
@@ -1017,7 +1017,7 @@ export default function SaaSOrganizationsPortalPage() {
                         </p>
                       )}
                       {m.requiredBy && m.requiredBy.length > 0 && (
-                        <p className="text-[10px] font-mono text-indigo-300">
+                        <p className="text-[10px] font-mono text-fg-muted">
                           {t("saas.requiredBy")}: {m.requiredBy.join(", ")}
                         </p>
                       )}
@@ -1028,7 +1028,7 @@ export default function SaaSOrganizationsPortalPage() {
                       className={`px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1 shrink-0 transition-colors ${
                         m.active
                           ? "bg-emerald-600/20 hover:bg-rose-500/20 border border-emerald-500/40 hover:border-rose-500/40 text-emerald-300 hover:text-rose-300"
-                          : "bg-slate-800 hover:bg-blue-600 text-slate-300 hover:text-white border border-slate-700"
+                          : "bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700"
                       }`}
                     >
                       <Power className="w-3.5 h-3.5" />
@@ -1044,7 +1044,7 @@ export default function SaaSOrganizationsPortalPage() {
           {projectTab === "policy" && policy && (
             <form onSubmit={handleSavePolicy} className="space-y-4 text-xs max-w-2xl">
               <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                <Shield className="w-4 h-4 text-blue-400" />
+                <Shield className="w-4 h-4 text-fg-subtle" />
                 <span>{t("saas.policyTitle")}</span>
               </h4>
 
@@ -1056,7 +1056,7 @@ export default function SaaSOrganizationsPortalPage() {
                     onClick={() => setPolicy({ ...policy, policyMode: mode })}
                     className={`p-3 rounded-xl border text-left transition-all ${
                       policy.policyMode === mode
-                        ? "bg-blue-600/20 border-blue-500 text-white"
+                        ? "bg-neutral-800/60 border-blue-500 text-white"
                         : "bg-navy-900 border-slate-800 text-slate-400 hover:text-white"
                     }`}
                   >
@@ -1126,7 +1126,7 @@ export default function SaaSOrganizationsPortalPage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold"
+                className="px-5 py-2.5 rounded-xl bg-neutral-50 hover:bg-neutral-200 text-neutral-950 font-semibold"
               >
                 {t("saas.savePolicy")}
               </button>

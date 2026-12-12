@@ -44,12 +44,12 @@ function VerifyContent() {
     <div className="flex-1 flex items-center justify-center px-4 py-12 relative">
       <div className="w-full max-w-md space-y-6">
         <div className="text-center">
-          <div className="inline-flex w-12 h-12 rounded-2xl bg-blue-600/20 border border-blue-500/40 items-center justify-center text-blue-400 mb-3">
+          <div className="inline-flex w-12 h-12 rounded-2xl bg-neutral-800/60 border border-line-strong items-center justify-center text-fg-muted mb-3">
             <Mail className="w-6 h-6" />
           </div>
-          <h2 className="text-2xl font-extrabold text-white">Verify Your Account</h2>
+          <h2 className="text-2xl font-bold text-white">Verify Your Account</h2>
           <p className="text-xs text-slate-400 mt-1">
-            Enter the 6-digit confirmation code generated for <span className="text-blue-400 font-medium">{email || "your email"}</span>
+            Enter the 6-digit confirmation code generated for <span className="text-fg-muted font-medium">{email || "your email"}</span>
           </p>
         </div>
 
@@ -67,7 +67,7 @@ function VerifyContent() {
           </div>
         )}
 
-        <div className="glass-panel-glow p-6 sm:p-8 rounded-2xl">
+        <div className="surface p-6 sm:p-8 rounded-2xl">
           <form onSubmit={handleVerify} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
@@ -104,7 +104,7 @@ function VerifyContent() {
             <button
               type="submit"
               disabled={loading || code.length < 6}
-              className="w-full py-3 px-4 rounded-xl font-semibold bg-blue-600 hover:bg-blue-500 text-white text-sm shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full py-3 px-4 rounded-xl font-semibold bg-neutral-50 hover:bg-neutral-200 text-neutral-950 text-sm shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {loading && <RefreshCw className="w-4 h-4 animate-spin" />}
               <span>Verify & Continue</span>
